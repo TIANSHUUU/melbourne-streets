@@ -1,6 +1,7 @@
 // game.js：主角、路人、镜头、操作和互动
 'use strict';
 {
+const VER = new URL(document.currentScript.src).search;                // 跟着 index.html 里的 ?v= 走
 const $ = id => document.getElementById(id);
 const cv = $('c'), hud = $('hud'), intro = $('intro'), go = $('go'), act = $('act'), note = $('note'), menu = $('menu'), info = $('info'), stick = $('stick');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -8,7 +9,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 async function start() {
   let cast;
   try {
-    const res = await fetch('toons.json'); if (!res.ok) throw 0; const rd = res.body.getReader(), parts = []; let got = 0;
+    const res = await fetch('toons.json' + VER); if (!res.ok) throw 0; const rd = res.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; go.textContent = '角色正在赶来 ' + Math.round(got / 1024) + ' KB'; }
     cast = JSON.parse(await new Blob(parts).text());
   } catch (e) { go.textContent = '角色没有载入，请刷新重试'; return; }
