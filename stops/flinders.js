@@ -2,16 +2,16 @@
 // 坐标：-x 西，+x 东，+z 南，-z 北。街面中线 z=0，建筑立面在 z=±5.6。
 'use strict';
 window.STOP = {
-  title: 'Flinders Lane 散步',
-  intro: '早上七点半，走进 Dukes 点一杯，再去小巷里找个牛奶箱坐下。',
-  small: '风格化作品，非 Dukes 官方。Ross House 按文字资料搭建，街道长度有压缩，其余店面和小巷是虚构的。',
-  about: '拱的数量、店内家具位置和招牌是推测，邻近店面和小巷是虚构。',
-  route: ['找到 Ross House 的红砖拱', '进 Dukes 点一杯', '去小巷的牛奶箱坐坐'],
-  menu: [['Flat white', '奶泡薄，咖啡味足'], ['手冲', '干净、有果香'], ['Batch brew', '批量滴滤，马上能喝']],
+  title: bi('Flinders Lane 散步', 'A walk on Flinders Lane'),
+  intro: bi('早上七点半，走进 Dukes 点一杯，再去小巷里找个牛奶箱坐下。', 'Half past seven in the morning. Order a coffee at Dukes, then find a milk crate to sit on in the laneway.'),
+  small: bi('风格化作品，非 Dukes 官方。Ross House 按文字资料搭建，街道长度有压缩，其余店面和小巷是虚构的。', 'A stylised project, not made by Dukes. Ross House is built from written records, the street is shortened, and the other shops and the laneway are invented.'),
+  about: bi('拱的数量、店内家具位置和招牌是推测，邻近店面和小巷是虚构。', 'The number of arches, the furniture layout and the signs are guesses. Neighbouring shops and the laneway are invented.'),
+  route: [bi('找到 Ross House 的红砖拱', 'Find the brick arches of Ross House'), bi('进 Dukes 点一杯', 'Order a coffee at Dukes'), bi('去小巷的牛奶箱坐坐', 'Sit on a milk crate in the laneway')],
+  menu: [['Flat white', bi('奶泡薄，咖啡味足', 'Thin foam, strong coffee')], [bi('手冲', 'Pour over'), bi('干净、有果香', 'Clean and fruity')], ['Batch brew', bi('批量滴滤，马上能喝', 'Filter coffee, ready now')]],
   home: { x: 21.5, z: 3.7, yaw: 1.86, face: -Math.PI / 2 }, boundsX: [-43.8, 41],
-  hello: ['往西走', '红砖大拱的那栋就是 Ross House，Dukes 在它的底层。'],
-  arrive: { at: (x, z) => Math.abs(x) < 9 && z > 2, say: ['Ross House 到了', '拖动画面抬头看看砖拱。门口可以按 E 读它的故事。'] },
-  ready: '出门往左走，过马路，SHOE REPAIR 旁边那条挂着灯串的小巷。',
+  hello: [bi('往西走', 'Head west'), bi('红砖大拱的那栋就是 Ross House，Dukes 在它的底层。', 'Ross House is the one with the big brick arches. Dukes is on its ground floor.')],
+  arrive: { at: (x, z) => Math.abs(x) < 9 && z > 2, say: [bi('Ross House 到了', 'This is Ross House'), bi('拖动画面抬头看看砖拱。门口可以按 E 读它的故事。', 'Drag to look up at the arches. Press E out front to read its story.')] },
+  ready: bi('出门往左走，过马路，SHOE REPAIR 旁边那条挂着灯串的小巷。', 'Turn left outside and cross the road. The laneway with the string lights is next to SHOE REPAIR.'),
   introCam: (t, s) => [12.5 + s * 1.6, 1.75 + Math.sin(t * .17) * .12, -2.1, -1.5 + s, 4.7, 5.2],
   groundY: (x, z) => (Math.abs(z) > 3.2) && x < 41.9 ? (z > 5.7 ? .16 : PAVE) : 0,
   room: { x0: -2.6, x1: 7.8, z0: 5.9, z1: 12.6, h: 4 },
@@ -26,9 +26,12 @@ window.STOP = {
   walkers: C => { const far = z => [[40, z], [-42, z]], near = [[40, 4.45], [9, 4.45], [7.3, 3.9], [3, 3.9], [1, 4.45], [-7.5, 4.45], [-9, 4.75], [-13, 4.75], [-14.5, 4.45], [-42, 4.45]];
     return [['avocado', {}, 1.15, 1.2, .24, far(-4.25)], ['milk', C.PINK, 1.1, 1, .93, far(-4.7), -1], ['bean', C.RED, 1.14, 1.1, .08, near], ['avocado', C.BLUE, 1.02, 1.3, .85, near, -1]]; },
   pigeons: [-5, .4],
-  sights: [{ id: 'ross', x: -1, z: 3.2, r: 4.6, label: '读读 Ross House', title: 'Ross House，1898 至 1900 年',
-    text: ['它原本是进口商 Sargood, Butler, Nichol and Ewen 的六层仓库，存放从世界各地运来的杂货。旧楼在 1897 年烧毁，所以新楼特别讲究防火：装了自动喷水和防火门，窗户也往里缩。', '它是墨尔本现存唯一由 John Sulman 设计的建筑。从下往上看：花岗岩基座、砂岩柱、砖拱里的铸铁凸窗，顶上还有女像柱和大檐口。'],
-    src: [['维州遗产数据库', 'https://vhd-dr.heritage.vic.gov.au/places/750'], ['Ross House Association', 'https://rosshouse.org.au/?p=178']] }],
+  sights: [{ id: 'ross', x: -1, z: 3.2, r: 4.6, label: bi('读读 Ross House', 'Read about Ross House'), title: bi('Ross House，1898 至 1900 年', 'Ross House, 1898 to 1900'),
+    text: [bi('它原本是进口商 Sargood, Butler, Nichol and Ewen 的六层仓库，存放从世界各地运来的杂货。旧楼在 1897 年烧毁，所以新楼特别讲究防火：装了自动喷水和防火门，窗户也往里缩。',
+      'This was a six-storey warehouse for the importers Sargood, Butler, Nichol and Ewen, who dealt in goods from around the world. Fire had destroyed the earlier building here in 1897, so the new one was planned to resist it, with sprinklers, fireproof doors and windows set back into the walls.'),
+    bi('它是墨尔本现存唯一由 John Sulman 设计的建筑。从下往上看：花岗岩基座、砂岩柱、砖拱里的铸铁凸窗，顶上还有女像柱和大檐口。',
+      'It is the only building by architect John Sulman still standing in Melbourne. Look from the ground up: granite base, sandstone piers, cast-iron bay windows inside brick arches, then caryatids and a deep cornice at the top.')],
+    src: [[bi('维州遗产数据库', 'Victorian Heritage Database'), 'https://vhd-dr.heritage.vic.gov.au/places/750'], ['Ross House Association', 'https://rosshouse.org.au/?p=178']] }],
   build(S) {
   const { scene, lam, W, I, L, bulbs, glass, litC, dimC, solid, block, flat, sign, road, paving, cobble, facade, crate, plant, bike, car, mural, leaf, hang } = S;
 
@@ -168,7 +171,7 @@ window.STOP = {
   plant(1.65, 5.15, .25, 1); plant(-1.6, 5.15, .25, 1); plant(-7.2, 5.1); plant(12.2, 5.1); plant(9, -5.1, .24); plant(10, -5.1, .28, 1); plant(12.6, -5.1, .24); plant(30, 5.05, .3, 1); plant(-28, -5.05, .3, 1);
   // A 字牌
   for (const s of [-1, 1]) W.box(-.95 + s * .13, PAVE, 4.1, .04, .95, .6, '#5a3a30', { rz: s * .22 });
-  sign(['COFFEE', '今日'], -.7, .66, 4.1, .5, .7, Math.PI / 2, '#24443e', '#fff0d8', '700 230px Georgia,serif', false).rotation.set(0, Math.PI / 2, 0); block(-.95, 4.1, .5, .6);
+  sign(['COFFEE', 'TODAY'], -.7, .66, 4.1, .5, .7, Math.PI / 2, '#24443e', '#fff0d8', '700 230px Georgia,serif', false).rotation.set(0, Math.PI / 2, 0); block(-.95, 4.1, .5, .6);
   for (const [hx, hz] of [[-10.5, 3.7], [-12, 3.7]]) { W.box(hx - .3, PAVE, hz, .05, .8, .05, '#c5bec8').box(hx + .3, PAVE, hz, .05, .8, .05, '#c5bec8').box(hx, .9, hz, .65, .05, .05, '#c5bec8'); block(hx, hz, 1.3, .4); }
   bike(-10.5, 3.85, '#d8574a', .06); bike(-12, 3.55, '#2e7f77', -.05);
   // 垃圾桶、灯、横跨街道的吊灯
@@ -199,7 +202,7 @@ window.STOP = {
     const z0 = -7.5 - r * 3.4, a = r % 2 ? -14.9 : -10.6, b = r % 2 ? -10.6 : -14.9;
     for (let k = 0; k < 9; k++) { const t = (k + .5) / 9, bx = a + (b - a) * t, bz = z0 - 3.4 * t, by = 4.9 - Math.sin(t * Math.PI) * .6; W.box(bx, by + .07, bz, .62, .018, .018, '#3b3040', { ry: Math.atan2(3.4, b - a) }); L.ball(bx, by, bz, .065, pick(['#ffe9b8', '#ffd48a', '#ffe1a6']), { d: 0 }); if (k % 2 === 0) bulbs.push([bx, by, bz, .55]); }
   }
-  sign('← 小巷', -9.6, 2.7, -FZ + .36, 1.3, .42, 0, '#fff0d8', '#2e1b33', '700 200px "Noto Sans SC","PingFang SC",sans-serif', false).scale.x = 1;
+  sign('← LANEWAY', -9.6, 2.7, -FZ + .36, 1.3, .42, 0, '#fff0d8', '#2e1b33', '700 170px Arial,sans-serif', false).scale.x = 1;
 
   return S.finish({ tramX: 49.35,
     pools: [[0, PAVE + .02, 4.3, 5, 3.4, .5], [5.3, PAVE + .02, 4.3, 6.5, 3.4, .55], [3, .02, 1.8, 13, 3.4, .22], ...[-34, -19, 14, 30].map(x => [x, .02, 0, 11, 6.3, .42]), ...[-10, -17, -24].map(z => [-12.75, PAVE + .03, z, 4.4, 8, .34])],

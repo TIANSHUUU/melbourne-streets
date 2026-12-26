@@ -11,12 +11,12 @@ async function start() {
   let cast;
   try {
     const res = await fetch('toons.json' + VER); if (!res.ok) throw 0; const rd = res.body.getReader(), parts = []; let got = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; go.textContent = '角色正在赶来 ' + Math.round(got / 1024) + ' KB'; }
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; setGo(() => tx('角色正在赶来 ', 'Characters on their way ') + Math.round(got / 1024) + ' KB'); }
     cast = JSON.parse(await new Blob(parts).text());
-  } catch (e) { go.textContent = '角色没有载入，请刷新重试'; return; }
+  } catch (e) { setGo(bi('角色没有载入，请刷新重试', 'The characters did not load. Please refresh.')); return; }
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
-  catch (e) { go.textContent = '这个浏览器打不开 3D 画面'; return; }
+  catch (e) { setGo(bi('这个浏览器打不开 3D 画面', 'This browser cannot show 3D')); return; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .08, 700);
@@ -60,28 +60,31 @@ async function start() {
   const st = { on: false, x: HOME.x, z: HOME.z, face: HOME.face, v: 0, yaw: HOME.yaw, pitch: .14, dist: 4, cur: 4, hour: 7.5, flow: false, step: 0, drink: null, seated: false, brew: 0, t: 0, lastDrag: -9, input: 0, read: new Set() };
   /* ---------- 时间 ---------- */
   const clock = $('clock'), time = $('time'), hour = $('hour'), flow = $('flow'); let shadowOld = true;
-  const setHour = h => { st.hour = Math.max(5.5, Math.min(22, h)); world.setTime(st.hour); shadowOld = true; const m = Math.round(st.hour * 60), s = String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); clock.textContent = '时间 ' + s; if (+hour.value !== st.hour) hour.value = st.hour; hour.setAttribute('aria-valuetext', s); time.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', Math.abs(b.dataset.h - st.hour) < .02)); };
+  const setHour = h => { st.hour = Math.max(5.5, Math.min(22, h)); world.setTime(st.hour); shadowOld = true; const m = Math.round(st.hour * 60), s = String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); clock.textContent = tx('时间 ', 'Time ') + s; if (+hour.value !== st.hour) hour.value = st.hour; hour.setAttribute('aria-valuetext', s); time.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', Math.abs(b.dataset.h - st.hour) < .02)); };
   hour.oninput = () => { flow.checked = st.flow = false; setHour(+hour.value); }; hour.addEventListener('pointerup', () => cv.focus());
   time.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { flow.checked = st.flow = false; glide = +b.dataset.h; cv.focus(); }); let glide = null;
   flow.onchange = () => { st.flow = flow.checked; glide = null; cv.focus(); }; clock.onclick = () => { time.hidden = !time.hidden; clock.setAttribute('aria-expanded', !time.hidden); };
   const groundY = P.groundY;
 
-  let noteT = 0; const say = (title, text, s = 7) => { note.replaceChildren(); const b = document.createElement('b'); b.textContent = title; note.append(b, text); note.hidden = false; noteT = s; };
-  const route = () => { [...$('route').children].forEach((li, i) => { li.className = i === 3 ? (st.read.size === P.sights.length ? 'done' : 'tale') : i < st.step ? 'done' : i === st.step ? 'now' : ''; }); $('route').lastElementChild.textContent = `街区故事 ${st.read.size}/${P.sights.length}`; };
-  const tell = s => {                                                   // 历史小卡片
-    $('cardT').textContent = s.title; $('cardB').replaceChildren(...s.text.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-    $('cardS').replaceChildren('资料：', ...s.src.flatMap(([n, u], i) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; return i ? ['、', a] : [a]; }));
+  let noteT = 0, noteNow = null, cardNow = null;
+  const drawNote = () => { const b = document.createElement('b'); b.textContent = tr(noteNow[0]); note.replaceChildren(b, tr(noteNow[1])); };
+  const say = (title, text, s = 7) => { noteNow = [title, text]; drawNote(); note.hidden = false; noteT = s; };
+  const route = () => { [...$('route').children].forEach((li, i) => { li.className = i === 3 ? (st.read.size === P.sights.length ? 'done' : 'tale') : i < st.step ? 'done' : i === st.step ? 'now' : ''; }); $('route').lastElementChild.textContent = tx('街区故事 ', 'Local stories ') + st.read.size + '/' + P.sights.length; };
+  const drawCard = () => {                                              // 历史小卡片
+    const s = cardNow; $('cardT').textContent = tr(s.title); $('cardB').replaceChildren(...s.text.map(t => { const p = document.createElement('p'); p.textContent = tr(t); return p; }));
+    $('cardS').replaceChildren(tx('资料：', 'Sources: '), ...s.src.flatMap(([n, u], i) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = tr(n); return i ? [tx('、', ', '), a] : [a]; })); };
+  const tell = s => { cardNow = s; drawCard();
     st.read.add(s.id); route(); card.hidden = false; act.hidden = note.hidden = true; $('cardX').focus(); };
-  const order = k => { menu.hidden = true; st.brew = 2.6; st.drink = k; act.hidden = true; say('正在做 ' + k, '咖啡师已经开始了，稍等一下。', 2.6); cv.focus(); };
-  const served = () => { if (!me.cup) giveCup(me); if (st.step < 2) { st.step = 2; route(); } say(st.drink + ' 好了', P.ready, 9); };
+  const order = k => { menu.hidden = true; st.brew = 2.6; st.drink = k; act.hidden = true; say(() => tx('正在做 ', 'Making your ') + tx(tr(k), String(tr(k)).toLowerCase()), bi('咖啡师已经开始了，稍等一下。', 'The barista is on it. One moment.'), 2.6); cv.focus(); };
+  const served = () => { if (!me.cup) giveCup(me); if (st.step < 2) { st.step = 2; route(); } say(() => tx(tr(st.drink) + ' 好了', 'Your ' + tr(st.drink).toLowerCase() + ' is ready'), P.ready, 9); };
   const spots = [
-    { ...P.order, label: () => me.cup ? 'E　换一杯' : 'E　点一杯咖啡', ok: () => !st.brew && !st.seated, run: () => { menu.hidden = false; act.hidden = note.hidden = true; menu.querySelector('button').focus(); } },
-    { ...P.seat, label: () => st.seated ? 'E　站起来' : 'E　坐下歇会儿', ok: () => true, run: () => {
+    { ...P.order, label: () => me.cup ? tx('E　换一杯', 'E　Order another') : tx('E　点一杯咖啡', 'E　Order a coffee'), ok: () => !st.brew && !st.seated, run: () => { menu.hidden = false; act.hidden = note.hidden = true; menu.querySelector('button').focus(); } },
+    { ...P.seat, label: () => st.seated ? tx('E　站起来', 'E　Stand up') : tx('E　坐下歇会儿', 'E　Sit down'), ok: () => true, run: () => {
       if (st.seated) { st.seated = false; me.sit = 0; [st.x, st.z] = P.seat.out; return; }
       st.seated = true; me.sit = .32; st.x = P.seat.x; st.z = P.seat.z; st.face = P.seat.face; st.yaw = P.seat.yaw; st.pitch = .16;
-      if (st.step === 2) { st.step = 3; route(); say('这一站走完了', st.read.size < P.sights.length ? '街区故事还没读完，可以回街上找找。' : '想去别处，点右上角的“地图”。', 9); } else if (st.step < 2) say('还没买咖啡', '先点一杯，坐着喝更好。', 6);
+      if (st.step === 2) { st.step = 3; route(); say(bi('这一站走完了', 'This stop is done'), st.read.size < P.sights.length ? bi('街区故事还没读完，可以回街上找找。', 'There are still local stories to find back on the street.') : bi('想去别处，点右上角的“地图”。', 'To go somewhere else, choose Map at top right.'), 9); } else if (st.step < 2) say(bi('还没买咖啡', 'No coffee yet'), bi('先点一杯，坐着喝更好。', 'Order one first. Sitting down is better with a coffee.'), 6);
     } },
-    ...P.sights.map(s => ({ x: s.x, z: s.z, r: s.r, label: () => 'E　' + s.label, ok: () => !st.seated && !st.brew, run: () => tell(s) }))];
+    ...P.sights.map(s => ({ x: s.x, z: s.z, r: s.r, label: () => 'E　' + tr(s.label), ok: () => !st.seated && !st.brew, run: () => tell(s) }))];
   let near = null; const doAct = () => { if (near && menu.hidden && info.hidden && card.hidden) near.run(); };
 
   /* ---------- 操作 ---------- */
@@ -114,7 +117,7 @@ async function start() {
   const up = e => { if (drags.get(e.pointerId)?.walk) { joy = { x: 0, y: 0 }; stick.hidden = true; } drags.delete(e.pointerId); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); st.input = st.t; st.dist = Math.max(2, Math.min(9, st.dist * Math.exp(e.deltaY * .0011))); }, { passive: false });
-  act.onclick = () => { doAct(); if (menu.hidden) cv.focus(); }; menu.querySelectorAll('button').forEach(b => b.onclick = () => order(b.dataset.k)); addEventListener('pointerdown', () => { st.input = st.t; });
+  act.onclick = () => { doAct(); if (menu.hidden) cv.focus(); }; menu.querySelectorAll('button').forEach((b, i) => b.onclick = () => order(P.menu[i][0])); addEventListener('pointerdown', () => { st.input = st.t; });
   $('help').onclick = () => { info.hidden = !info.hidden; menu.hidden = note.hidden = card.hidden = true; }; $('close').onclick = () => { info.hidden = true; cv.focus(); }; $('cardX').onclick = () => { card.hidden = true; cv.focus(); };
   $('home').onclick = () => { st.seated = false; me.sit = 0; Object.assign(st, { x: HOME.x, z: HOME.z, yaw: HOME.yaw, pitch: .14, face: HOME.face }); cv.focus(); };
   go.onclick = () => { st.on = true; intro.hidden = true; hud.hidden = false; route(); cv.focus(); if (st.step === 0) say(...P.hello, 7); };
@@ -196,14 +199,15 @@ async function start() {
   // 省电：每秒 30 帧、清晰度略低。没开省电时，站着不动 3 秒也会自动降到 30 帧
   const ecoB = $('eco'); let eco = false; try { eco = localStorage.getItem('eco') === '1'; } catch (e) {}
   const top = () => Math.min(devicePixelRatio || 1, eco ? 1.2 : 1.5), slow = () => eco || !st.on || (!keys.size && !drags.size && st.v < .05 && glide === null && !st.flow && st.t - st.input > 3);
-  const ecoText = () => { ecoB.textContent = eco ? '省电 开' : '省电 关'; ecoB.setAttribute('aria-pressed', eco); };
+  const ecoText = () => { ecoB.textContent = eco ? tx('省电 开', 'Eco on') : tx('省电 关', 'Eco off'); ecoB.setAttribute('aria-pressed', eco); };
   ecoB.onclick = () => { eco = !eco; try { localStorage.setItem('eco', eco ? '1' : '0'); } catch (e) {} ecoText(); ratio = top(); size(); cv.focus(); }; ecoText();
   let ratio = top(), W0 = 0, H0 = 0;
   const size = () => { const w = innerWidth, h = innerHeight; W0 = w; H0 = h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 68 : 55;
     if (!st.on && w > 900) cam.setViewOffset(w, h, -w * .17, 0, w, h); else if (!st.on && w <= 600) cam.setViewOffset(w, h, 0, h * .24, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   addEventListener('resize', size); size(); setHour(st.hour); go.addEventListener('click', size);
   step(.016); renderer.render(scene, cam);
-  go.disabled = false; go.textContent = '开始散步';
+  go.disabled = false; setGo(bi('开始散步', 'Start walking'));
+  addEventListener('langchange', () => { setHour(st.hour); ecoText(); route(); if (noteNow) drawNote(); if (cardNow) drawCard(); if (st.on) cv.focus(); });
   const lod = () => { for (const p of people) p.lod(p.root.position.distanceTo(cam.position)); };
   let tick = 0, live = true;                                         // 人影每两帧更新一次；机器吃力时关掉
   const shade = () => { if (live ? ++tick % 2 : shadowOld && ++tick % 6 === 0) { renderer.shadowMap.needsUpdate = true; shadowOld = false; } };
@@ -216,5 +220,5 @@ async function start() {
     if (raw < 200) { acc += raw; if (++n === 50) { const ms = acc / n, max = top(); let r = ratio; if (ms > base + 5.5 && live) setLive(false); else if (ms > base + 8.5) r = Math.max(.6, ratio * .82); else if (ms < base + 1 && ratio < max && st.t > 20) r = Math.min(max, ratio * 1.06); if (Math.abs(r - ratio) > .02 && !(ms < base + 1 && dbg.dropped > st.t - 40)) { if (r < ratio) dbg.dropped = st.t; ratio = r; size(); } acc = n = 0; } }
   });
 }
-if (window.THREE && window.fetch) requestAnimationFrame(() => setTimeout(start, 30)); else go.textContent = '3D 组件没有载入，请刷新重试';
+if (window.THREE && window.fetch) requestAnimationFrame(() => setTimeout(start, 30)); else setGo(bi('3D 组件没有载入，请刷新重试', 'The 3D library did not load. Please refresh.'));
 }

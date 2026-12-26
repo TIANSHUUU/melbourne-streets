@@ -3,3 +3,4 @@ __pycache__/
 # 实地参考照片里有路人，只留在本地
 art/shop-*/
 screenshots/
+_to_delete/

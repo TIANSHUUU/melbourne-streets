@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>墨尔本咖啡街区散步</title>
-<meta name="description" content="线上墨尔本 citywalk：扮成一只戴墨镜的卡通菠萝，走进老建筑里的咖啡馆，点一杯，读读街区的历史。">
+<meta name="description" content="线上墨尔本 citywalk：扮成一只戴墨镜的卡通菠萝，走进老建筑里的咖啡馆，点一杯，读读街区的历史。A walkable 3D tour of Melbourne's coffee streets, in Chinese and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+XiaoWei&display=swap">
 <style>
@@ -31,7 +31,7 @@ a{color:var(--green)}
 @media(max-width:600px){#intro{padding:20px 18px 16px;border-radius:20px 20px 0 0}}
 #intro .back{display:inline-block;padding:10px 12px}
 #home0{position:fixed;inset:0;overflow:auto;background:var(--paper);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);grid-template-rows:auto 1fr auto;gap:18px 32px;padding:28px 36px 20px;align-content:start}
-#home0 header{grid-column:1/-1}#home0 h1{margin:0 0 4px;font:400 clamp(32px,4.6vw,52px)/1.1 "ZCOOL XiaoWei","Noto Sans SC",serif}#home0 header p{margin:0;max-width:44em}
+#home0 header{grid-column:1/-1;display:flex;gap:20px;justify-content:space-between;align-items:flex-start}#home0 .lang,#intro .lang{flex:none;background:#f3d9bd;color:var(--ink);padding:6px 16px}#home0 .lang:hover,#intro .lang:hover{background:#ecc9a4}#home0 h1{margin:0 0 4px;font:400 clamp(32px,4.6vw,52px)/1.1 "ZCOOL XiaoWei","Noto Sans SC",serif}#home0 header p{margin:0;max-width:44em}
 #cbd svg{display:block;width:100%;height:auto;border-radius:16px}
 .mt{font:500 14px "Noto Sans SC",sans-serif;fill:#7a5b72}.on{fill:#1f6f5c;stroke:#fff6e8;stroke-width:4}.off{fill:#fff6e8;stroke:#a58b96;stroke-width:3}.non{font:700 20px sans-serif;fill:#fff}.noff{font:700 15px sans-serif;fill:#7a5b72}
 #cbd a:hover .on,#cbd a:focus-visible .on{fill:#2e1b33}
@@ -43,24 +43,24 @@ a{color:var(--green)}
 #home0 footer{grid-column:1/-1;font-size:13px;color:var(--soft)}
 @media(max-width:860px){#home0{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:20px 16px}.mt{font-size:19px}}
 </style>
-<canvas id="c" tabindex="0" aria-label="可行走的 3D 街景" hidden></canvas>
+<canvas id="c" tabindex="0" aria-label="可行走的 3D 街景" data-en-label="Walkable 3D street scene" hidden></canvas>
 <main id="home0" hidden>
-  <header><h1>墨尔本咖啡街区散步</h1><p>你是一只戴墨镜的菠萝，走进老建筑里的咖啡馆和餐厅，点一杯，顺便听听街区的故事。</p></header>
-  <div id="cbd"><svg viewBox="0 0 960 560" role="img" aria-label="墨尔本 CBD 示意图，标出六站位置"><rect x="0" y="0" width="960" height="560" fill="#f7e2c6"/><path d="M0 520C190 490 330 548 520 516S820 500 960 470V560H0Z" fill="#a9cdd8"/><text x="820" y="532" class="mt">Yarra River</text><rect x="60" y="40" width="840" height="420" fill="#ecc9a4"/><path d="M36 40H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 92.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 145H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 197.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 250H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 302.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 355H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 407.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 460H924" stroke="#fff6e8" stroke-width="12"/><path d="M60 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M165 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M270 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M375 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M480 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M585 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M690 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M795 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M900 24V476" stroke="#fff6e8" stroke-width="12"/><text x="60" y="496" class="mt" text-anchor="middle">Spencer</text><text x="165" y="496" class="mt" text-anchor="middle">King</text><text x="270" y="496" class="mt" text-anchor="middle">William</text><text x="375" y="496" class="mt" text-anchor="middle">Queen</text><text x="480" y="496" class="mt" text-anchor="middle">Elizabeth</text><text x="585" y="496" class="mt" text-anchor="middle">Swanston</text><text x="690" y="496" class="mt" text-anchor="middle">Russell</text><text x="795" y="496" class="mt" text-anchor="middle">Exhibition</text><text x="900" y="496" class="mt" text-anchor="middle">Spring</text><text x="173" y="30" class="mt">La Trobe St</text><text x="173" y="135" class="mt">Lonsdale St</text><text x="173" y="190.5" class="mt">Little Bourke St</text><text x="173" y="240" class="mt">Bourke St</text><text x="173" y="345" class="mt">Collins St</text><text x="173" y="400.5" class="mt">Flinders Lane</text><text x="173" y="450" class="mt">Flinders St</text><path d="M100 198L280 212L520 341L557 422L831 236L848 131" fill="none" stroke="#1f6f5c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><g><circle cx="100" cy="198" r="15" class="off"/><text x="100" y="202" text-anchor="middle" class="noff">1</text></g><a href="?stop=patricia" aria-label="Patricia 老店"><circle cx="280" cy="212" r="21" class="on"/><text x="280" y="218" text-anchor="middle" class="non">2</text></a><g><circle cx="520" cy="341" r="15" class="off"/><text x="520" y="346" text-anchor="middle" class="noff">3</text></g><a href="?stop=flinders" aria-label="Dukes"><circle cx="557" cy="422" r="21" class="on"/><text x="557" y="428" text-anchor="middle" class="non">4</text></a><g><circle cx="831" cy="236" r="15" class="off"/><text x="831" y="241" text-anchor="middle" class="noff">5</text></g><g><circle cx="848" cy="131" r="15" class="off"/><text x="848" y="136" text-anchor="middle" class="noff">6</text></g></svg></div>
-  <ol id="stops"><li class="soon"><div><i>1</i><span><b>Higher Ground</b><small>19 世纪发电站改成的餐厅</small></span><em>筹备中</em></div></li><li><a href="?stop=patricia"><i>2</i><span><b>Patricia 老店</b><small>法律区小巷里的站着喝咖啡</small></span><em>走进去</em></a></li><li class="soon"><div><i>3</i><span><b>The Tea Rooms 1892</b><small>拱廊商场里的老茶室</small></span><em>筹备中</em></div></li><li><a href="?stop=flinders"><i>4</i><span><b>Dukes</b><small>Flinders Lane 的红砖仓库</small></span><em>走进去</em></a></li><li class="soon"><div><i>5</i><span><b>Pellegrini's 和 Florentino</b><small>Bourke Street 的意式咖啡和餐馆</small></span><em>筹备中</em></div></li><li class="soon"><div><i>6</i><span><b>Patricia 二店</b><small>1850 年的老酒馆</small></span><em>筹备中</em></div></li></ol>
-  <footer>每次只载入一条街，走完一站再回来选下一站。地图是示意，位置不精确。个人风格化作品，与各店没有关联。</footer>
+  <header><div><h1 data-en="Melbourne Coffee Walks">墨尔本咖啡街区散步</h1><p data-en="You are a pineapple in sunglasses. Step into the cafes and restaurants inside Melbourne's old buildings, order a coffee, and pick up a few stories about the block.">你是一只戴墨镜的菠萝，走进老建筑里的咖啡馆和餐厅，点一杯，顺便听听街区的故事。</p></div><button class="lang"></button></header>
+  <div id="cbd"><svg viewBox="0 0 960 560" role="img" aria-label="墨尔本 CBD 示意图，标出六站位置" data-en-label="Sketch map of the Melbourne CBD showing the six stops"><rect x="0" y="0" width="960" height="560" fill="#f7e2c6"/><path d="M0 520C190 490 330 548 520 516S820 500 960 470V560H0Z" fill="#a9cdd8"/><text x="820" y="532" class="mt">Yarra River</text><rect x="60" y="40" width="840" height="420" fill="#ecc9a4"/><path d="M36 40H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 92.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 145H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 197.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 250H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 302.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 355H924" stroke="#fff6e8" stroke-width="12"/><path d="M36 407.5H924" stroke="#fff6e8" stroke-width="5"/><path d="M36 460H924" stroke="#fff6e8" stroke-width="12"/><path d="M60 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M165 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M270 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M375 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M480 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M585 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M690 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M795 24V476" stroke="#fff6e8" stroke-width="12"/><path d="M900 24V476" stroke="#fff6e8" stroke-width="12"/><text x="60" y="496" class="mt" text-anchor="middle">Spencer</text><text x="165" y="496" class="mt" text-anchor="middle">King</text><text x="270" y="496" class="mt" text-anchor="middle">William</text><text x="375" y="496" class="mt" text-anchor="middle">Queen</text><text x="480" y="496" class="mt" text-anchor="middle">Elizabeth</text><text x="585" y="496" class="mt" text-anchor="middle">Swanston</text><text x="690" y="496" class="mt" text-anchor="middle">Russell</text><text x="795" y="496" class="mt" text-anchor="middle">Exhibition</text><text x="900" y="496" class="mt" text-anchor="middle">Spring</text><text x="173" y="30" class="mt">La Trobe St</text><text x="173" y="135" class="mt">Lonsdale St</text><text x="173" y="190.5" class="mt">Little Bourke St</text><text x="173" y="240" class="mt">Bourke St</text><text x="173" y="345" class="mt">Collins St</text><text x="173" y="400.5" class="mt">Flinders Lane</text><text x="173" y="450" class="mt">Flinders St</text><path d="M100 198L280 212L520 341L557 422L831 236L848 131" fill="none" stroke="#1f6f5c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><g><circle cx="100" cy="198" r="15" class="off"/><text x="100" y="202" text-anchor="middle" class="noff">1</text></g><a href="?stop=patricia" aria-label="Patricia 老店" data-en-label="Patricia, original shop"><circle cx="280" cy="212" r="21" class="on"/><text x="280" y="218" text-anchor="middle" class="non">2</text></a><g><circle cx="520" cy="341" r="15" class="off"/><text x="520" y="346" text-anchor="middle" class="noff">3</text></g><a href="?stop=flinders" aria-label="Dukes"><circle cx="557" cy="422" r="21" class="on"/><text x="557" y="428" text-anchor="middle" class="non">4</text></a><g><circle cx="831" cy="236" r="15" class="off"/><text x="831" y="241" text-anchor="middle" class="noff">5</text></g><g><circle cx="848" cy="131" r="15" class="off"/><text x="848" y="136" text-anchor="middle" class="noff">6</text></g></svg></div>
+  <ol id="stops"><li class="soon"><div><i>1</i><span><b>Higher Ground</b><small data-en="A restaurant in a 19th-century power station">19 世纪发电站改成的餐厅</small></span><em data-en="Coming soon">筹备中</em></div></li><li><a href="?stop=patricia"><i>2</i><span><b data-en="Patricia, original shop">Patricia 老店</b><small data-en="Stand-up coffee in a legal-precinct laneway">法律区小巷里的站着喝咖啡</small></span><em data-en="Walk in">走进去</em></a></li><li class="soon"><div><i>3</i><span><b>The Tea Rooms 1892</b><small data-en="An old tea room in a shopping arcade">拱廊商场里的老茶室</small></span><em data-en="Coming soon">筹备中</em></div></li><li><a href="?stop=flinders"><i>4</i><span><b>Dukes</b><small data-en="A red-brick warehouse on Flinders Lane">Flinders Lane 的红砖仓库</small></span><em data-en="Walk in">走进去</em></a></li><li class="soon"><div><i>5</i><span><b data-en="Pellegrini's and Florentino">Pellegrini's 和 Florentino</b><small data-en="Italian coffee and dining on Bourke Street">Bourke Street 的意式咖啡和餐馆</small></span><em data-en="Coming soon">筹备中</em></div></li><li class="soon"><div><i>6</i><span><b data-en="Patricia, second shop">Patricia 二店</b><small data-en="A pub from 1850">1850 年的老酒馆</small></span><em data-en="Coming soon">筹备中</em></div></li></ol>
+  <footer data-en="Only one street loads at a time, so come back here to pick the next stop. The map is a sketch and positions are approximate. A personal, stylised project with no connection to the venues.">每次只载入一条街，走完一站再回来选下一站。地图是示意，位置不精确。个人风格化作品，与各店没有关联。</footer>
 </main>
 <section id="intro" hidden>
   <h1 id="title"></h1>
   <p id="lead"></p>
   <dl id="keys">
-    <dt>行走</dt><dd>WASD 或方向键，按住 Shift 快走</dd>
-    <dt>看四周</dt><dd>按住鼠标拖动，滚轮调远近</dd>
-    <dt>互动</dt><dd>靠近后按 E：点单、坐下、读故事</dd>
-    <dt>时间</dt><dd>右上角可以从清晨调到夜晚，或按 T</dd>
-    <dt>手机</dt><dd>左半屏拖动行走，右半屏转视角</dd>
+    <dt data-en="Walk">行走</dt><dd data-en="WASD or arrow keys, hold Shift to go faster">WASD 或方向键，按住 Shift 快走</dd>
+    <dt data-en="Look around">看四周</dt><dd data-en="Drag with the mouse, scroll to zoom">按住鼠标拖动，滚轮调远近</dd>
+    <dt data-en="Interact">互动</dt><dd data-en="Press E when close: order, sit down, read a story">靠近后按 E：点单、坐下、读故事</dd>
+    <dt data-en="Time">时间</dt><dd data-en="Set it from dawn to night at top right, or press T">右上角可以从清晨调到夜晚，或按 T</dd>
+    <dt data-en="Phone">手机</dt><dd data-en="Drag on the left half to walk, on the right half to look">左半屏拖动行走，右半屏转视角</dd>
   </dl>
-  <button id="go" disabled>正在搭街景…</button> <a class="back" href="./">回地图</a>
+  <button id="go" disabled></button> <a class="back" href="./" data-en="Back to map">回地图</a> <button class="lang"></button>
   <small id="small"></small>
 </section>
 
@@ -95,46 +95,74 @@ a{color:var(--green)}
 #tools button[aria-pressed=true]{background:var(--green);color:#fff}
 #cardS{font-size:14px;color:var(--soft)}
 #route li.tale{color:var(--ink)}#route li.tale::before,#route li:last-child::before{border-radius:3px}
+#tools .lang{font-weight:700}
 #stick{position:absolute;width:110px;height:110px;margin:-55px;border:3px solid #fff9;border-radius:50%;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fffc}
-@media(max-width:860px){#note{left:50%;bottom:88px;transform:translateX(-50%);width:min(420px,calc(100% - 24px))}}
-@media(max-width:600px){#time{left:10px;right:10px;top:166px;width:auto}#route{left:10px;top:10px;padding:9px 12px;font-size:13px}#tools{right:10px;top:10px;flex-direction:column;align-items:flex-end}#tools button,#tools a{font-size:13px;padding:6px 11px}#time{top:266px}}
+@media(max-width:860px){#tools{flex-direction:column;align-items:flex-end}#time{right:140px;top:150px}#route{max-width:calc(100% - 150px)}#note{left:50%;bottom:88px;transform:translateX(-50%);width:min(420px,calc(100% - 24px))}}
+@media(max-width:600px){#time{left:10px;right:10px;top:166px;width:auto}#route{left:10px;top:10px;padding:9px 12px;font-size:13px;max-width:calc(100% - 112px)}#tools{right:10px;top:10px}#tools button,#tools a{font-size:13px;padding:6px 11px}#time{top:318px}}
 </style>
 <div id="hud" hidden>
   <ul id="route"></ul>
-  <div id="tools"><button id="clock" aria-expanded="false" aria-controls="time">时间 07:30</button><button id="eco" aria-pressed="false">省电 关</button><button id="home">回到起点</button><button id="help">说明</button><a href="./">地图</a></div>
+  <div id="tools"><button id="clock" aria-expanded="false" aria-controls="time"></button><button id="eco" aria-pressed="false"></button><button id="home" data-en="To start">回到起点</button><button id="help" data-en="Help">说明</button><a href="./" data-en="Map">地图</a><button class="lang"></button></div>
   <div id="time" hidden>
-    <input id="hour" type="range" min="5.5" max="22" step="0.05" value="7.5" aria-label="时间">
-    <div><button data-h="6.3">清晨</button><button data-h="7.5">早晨</button><button data-h="12.5">正午</button><button data-h="18.6">黄昏</button><button data-h="21">夜晚</button></div>
-    <label><input id="flow" type="checkbox">让时间自己走</label>
+    <input id="hour" type="range" min="5.5" max="22" step="0.05" value="7.5" aria-label="时间" data-en-label="Time of day">
+    <div><button data-h="6.3" data-en="Dawn">清晨</button><button data-h="7.5" data-en="Morning">早晨</button><button data-h="12.5" data-en="Noon">正午</button><button data-h="18.6" data-en="Dusk">黄昏</button><button data-h="21" data-en="Night">夜晚</button></div>
+    <label><input id="flow" type="checkbox"><span data-en="Let time pass">让时间自己走</span></label>
   </div>
   <div id="note" role="status" hidden></div>
   <button id="act" hidden></button>
   <div id="stick" hidden><i></i></div>
-  <section id="menu" class="sheet" role="dialog" aria-label="点咖啡" hidden>
-    <h2>今天喝点什么？</h2>
+  <section id="menu" class="sheet" role="dialog" aria-label="点咖啡" data-en-label="Order coffee" hidden>
+    <h2 data-en="What are you having today?">今天喝点什么？</h2>
     <div id="drinks">
     </div>
   </section>
-  <section id="info" class="sheet" role="dialog" aria-label="说明" hidden>
-    <h2>说明</h2>
-    <p><b>行走</b> WASD 或方向键，Shift 快走。<b>看四周</b> 拖动画面，滚轮调远近。<b>互动</b> 按 E 或点按钮。<b>时间</b> 点右上角或按 T。</p>
-    <p><b>省电</b> 画面降到每秒 30 帧，清晰度略低，风扇会安静些。站着不动时会自动省电。</p>
+  <section id="info" class="sheet" role="dialog" aria-label="说明" data-en-label="Help" hidden>
+    <h2 data-en="Help">说明</h2>
+    <p data-en="Walk with WASD or the arrow keys, and hold Shift to go faster. Drag to look around, scroll to zoom. Press E or tap the button to interact. Set the time at top right, or press T.">WASD 或方向键行走，Shift 快走。拖动画面看四周，滚轮调远近。按 E 或点按钮互动。点右上角或按 T 调时间。</p>
+    <p data-en="Eco mode runs at 30 frames a second and slightly lower sharpness, which keeps the fan quieter. It also switches on by itself while you stand still.">省电模式每秒 30 帧，清晰度略低，风扇会安静些。站着不动时会自动省电。</p>
     <p id="about"></p>
-    <button id="close">继续走</button>
+    <button id="close" data-en="Keep walking">继续走</button>
   </section>
   <section id="card" class="sheet" role="dialog" aria-labelledby="cardT" hidden>
     <h2 id="cardT"></h2>
     <div id="cardB"></div>
     <p id="cardS"></p>
-    <button id="cardX">继续走</button>
+    <button id="cardX" data-en="Keep walking">继续走</button>
   </section>
 </div>
 
 <!-- 每次更新都把 V 加 1，避免浏览器用旧缓存；所有文件都跟着这个版本号 -->
 <script>
-const V = 6, STOPS = ['flinders', 'patricia'];
-const stopId = new URLSearchParams(location.search).get('stop'), byId = id => document.getElementById(id);
+const V = 7, STOPS = ['flinders', 'patricia'];
+const query = new URLSearchParams(location.search), stopId = query.get('stop'), byId = id => document.getElementById(id);
+
+/* ---------- 中英切换 ----------
+   页面里的固定文字：标签内写中文，data-en 写英文（aria-label 对应 data-en-label）。
+   js 里的文字：bi('中文', 'English') 存两种语言，显示时用 tr() 取当前语言；tx('中文', 'English') 直接取当前语言。
+   切换后会发出 langchange 事件，game.js 收到后重画自己写的文字。 */
+let lang = query.get('lang'); const LANGS = ['zh', 'en'];
+if (!LANGS.includes(lang)) { try { lang = localStorage.getItem('lang'); } catch (e) {} }
+if (!LANGS.includes(lang)) lang = /^zh/i.test(navigator.language) ? 'zh' : 'en';
+const tx = (zh, en) => lang === 'zh' ? zh : en, bi = (zh, en) => ({ zh, en });
+const tr = x => typeof x === 'function' ? tr(x()) : x && typeof x === 'object' && 'zh' in x ? x[lang] : x;
+let goText = bi('正在搭街景…', 'Building the street…'); const setGo = x => { goText = x; byId('go').textContent = tr(x); };
+function drawText() {
+  document.documentElement.lang = tx('zh-CN', 'en-AU');
+  document.querySelectorAll('[data-en]').forEach(e => { e.dataset.zh ??= e.textContent; e.textContent = e.dataset[lang]; });
+  document.querySelectorAll('[data-en-label]').forEach(e => { e.dataset.zhLabel ??= e.getAttribute('aria-label'); e.setAttribute('aria-label', e.dataset[lang + 'Label']); });
+  document.querySelectorAll('.lang').forEach(e => { e.textContent = tx('English', '中文'); e.lang = tx('en', 'zh-CN'); });
+  setGo(goText);
+  const S = window.STOP; document.title = S ? tr(S.title) : tx('墨尔本咖啡街区散步', 'Melbourne Coffee Walks'); if (!S) return;
+  for (const [id, k] of [['title', 'title'], ['lead', 'intro'], ['small', 'small'], ['about', 'about']]) byId(id).textContent = tr(S[k]);
+  const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  byId('route').replaceChildren(...S.route.map(t => make('li', tr(t))), make('li', ''));
+  [...byId('drinks').children].forEach((b, i) => { const [name, about] = S.menu[i]; b.replaceChildren(`${i + 1}　${tr(name)}`, make('span', tr(about))); });
+}
+document.querySelectorAll('.lang').forEach(b => b.onclick = () => { lang = tx('en', 'zh'); try { localStorage.setItem('lang', lang); } catch (e) {} drawText(); dispatchEvent(new Event('langchange')); });
+drawText();
+
+/* ---------- 载入选中的一站 ---------- */
 if (!STOPS.includes(stopId)) byId('home0').hidden = false;          // 没选站：只显示地图，不载入 3D
 else {
   byId('c').hidden = byId('intro').hidden = false;
@@ -142,12 +170,9 @@ else {
   (async () => {
     try {
       await load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await load('stage.js?v=' + V); await load(`stops/${stopId}.js?v=${V}`);
-      const S = window.STOP; document.title = S.title; byId('title').textContent = S.title; byId('lead').textContent = S.intro; byId('small').textContent = S.small; byId('about').textContent = S.about;
-      const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
-      byId('route').append(...S.route.map(t => make('li', t)), make('li', ''));
-      byId('drinks').append(...S.menu.map(([k, d], i) => { const b = make('button', `${i + 1}　${k}`); b.dataset.k = k; b.append(make('span', d)); return b; }));
+      byId('drinks').append(...window.STOP.menu.map(() => document.createElement('button'))); drawText();
       await load('toons.js?v=' + V); await load('game.js?v=' + V);
-    } catch (e) { byId('go').textContent = '有文件没载入，请刷新重试'; }
+    } catch (e) { setGo(bi('有文件没载入，请刷新重试', 'Some files did not load. Please refresh.')); }
   })();
 }
 </script>

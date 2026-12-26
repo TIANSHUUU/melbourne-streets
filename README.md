@@ -1,6 +1,6 @@
 # Melbourne Streets
 
-一个线上墨尔本 citywalk。你是一只戴墨镜的菠萝，从地图上选一站，走进老建筑里的咖啡馆，点一杯，读读街区的历史，再找个牛奶箱坐下。
+一个线上墨尔本 citywalk，界面有中文和英文。你是一只戴墨镜的菠萝，从地图上选一站，走进老建筑里的咖啡馆，点一杯，读读街区的历史，再找个牛奶箱坐下。
 
 已开放两站：Flinders Lane 的 Dukes（`?stop=flinders`），Little William Street 的 Patricia（`?stop=patricia`）。
 
@@ -14,13 +14,14 @@
 | 看四周 | 拖动鼠标，滚轮调远近 | 右半屏拖动 |
 | 互动 | 靠近后按 E | 点按钮 |
 | 调时间 | 右上角，或按 T | 右上角 |
+| 换语言 | 右上角的 English / 中文 | 右上角 |
 | 省电 | 右上角，每秒 30 帧、清晰度略低 | 右上角 |
 
 ## 文件
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` | 首页地图、界面，按 `?stop=` 只载入选中的那一站 |
+| `index.html` | 首页地图、界面、中英切换，按 `?stop=` 只载入选中的那一站 |
 | `stage.js` | 每条街共用的工具：通用楼房、街具、天空，以及一天的光线（`DAYLIGHT` 表） |
 | `stops/flinders.js` | 第一站：Ross House、Dukes 和小巷 |
 | `stops/patricia.js` | 第二站：法院、Patricia 和壁画小巷 |
@@ -29,6 +30,7 @@
 | `toons.json` | 角色模型数据，由脚本生成，不要手改 |
 | `tools/toons.py` | 生成角色模型的脚本 |
 | `tools/slim.py` | 角色减面和远景版，由 `toons.py` 调用 |
+| `docs/dev-notes.md` | 开发说明：代码结构、加一站的步骤、双语写法、调试和发布 |
 | `docs/design-notes.md` | 资料来源、设计决定和下一步 |
 | `docs/character-prompts.md` | 画角色设定图用的 prompt |
 | `docs/changelog.md` | 更新记录 |
