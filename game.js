@@ -23,9 +23,9 @@ async function start() {
 
   /* ---------- 小人 ---------- */
   const shadowT = canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(25,12,35,.55)'); r.addColorStop(1, 'rgba(25,12,35,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
-  const toons = new Toons(cast);
+  const toons = new Toons(cast), people = [];
   function person(kind, colors, scale) {
-    const p = toons.make(kind, colors, scale), sh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, .95), new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .02; sh.renderOrder = 1; p.root.add(sh); scene.add(p.root); p.pose(0, 0); return p;
+    const p = toons.make(kind, colors, scale), sh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, .95), new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .02; sh.renderOrder = 1; p.root.add(sh); scene.add(p.root); p.pose(0, 0); people.push(p); return p;
   }
   const cupKit = new Kit(false); cupKit.cyl(0, 0, 0, .042, .032, .11, '#fff4e2', 18).cyl(0, .03, 0, .0405, .0365, .05, '#1f6f5c', 18).cyl(0, .11, 0, .0445, .0445, .012, '#4a2f2a', 18).cyl(0, .122, 0, .037, .041, .009, '#4a2f2a', 18);
   const giveCup = p => p.give(cupKit.mesh(lam));
@@ -189,13 +189,14 @@ async function start() {
   addEventListener('resize', size); size(); setHour(st.hour); go.addEventListener('click', size);
   step(.016); renderer.render(scene, cam);
   go.disabled = false; go.textContent = st.step ? '接着走' : '开始散步';
+  const lod = () => { for (const p of people) p.lod(p.root.position.distanceTo(cam.position)); };
   let tick = 0, live = true;                                         // 人影每两帧更新一次；机器吃力时关掉
   const shade = () => { if (live ? ++tick % 2 : shadowOld && ++tick % 6 === 0) { renderer.shadowMap.needsUpdate = true; shadowOld = false; } };
   const setLive = v => { live = v; scene.traverse(o => { if (o.isSkinnedMesh && o.material === toons.material) o.castShadow = v; }); renderer.shadowMap.needsUpdate = true; };
-  const dbg = { st, step, setHour, me, THREE, cam, scene, renderer, world, size, draw() { renderer.render(scene, cam); }, stop: false }; window.lane = dbg;
+  const dbg = { st, step, setHour, me, THREE, cam, scene, renderer, world, size, lod, people, draw() { lod(); renderer.render(scene, cam); }, stop: false }; window.lane = dbg;
   let last = performance.now(), acc = 0, n = 0;
   renderer.setAnimationLoop(now => {
-    if (dbg.stop) return; const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; step(dt); shade(); renderer.render(scene, cam);
+    if (dbg.stop) return; const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; step(dt); lod(); shade(); renderer.render(scene, cam);
     if (raw < 200) { acc += raw; if (++n === 50) { const ms = acc / n, max = Math.min(devicePixelRatio || 1, 1.5); let r = ratio; if (ms > 22 && live) setLive(false); else if (ms > 25) r = Math.max(.6, ratio * .82); else if (ms < 17.5 && ratio < max && st.t > 20) r = Math.min(max, ratio * 1.06); if (Math.abs(r - ratio) > .02 && !(ms < 17.5 && dbg.dropped > st.t - 40)) { if (r < ratio) dbg.dropped = st.t; ratio = r; size(); } acc = n = 0; } }
   });
 }

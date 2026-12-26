@@ -1,9 +1,10 @@
 # 卡通角色：按 art/ 里的设定图建模，配好骨骼，写入上一级目录的 toons.json
-# 用法：pip install numpy scipy scikit-image fast-simplification trimesh embreex && python3 tools/toons.py
+# 用法：pip install numpy scipy scikit-image fast-simplification trimesh embreex meshoptimizer && python3 tools/toons.py
 # 单位换算：设定图里菠萝高 1018 像素，对应 1.55
 import numpy as np, json, base64, pathlib
 from skimage.measure import marching_cubes
 import fast_simplification as fs, trimesh
+from slim import slim
 from scipy.interpolate import PchipInterpolator, CubicSpline
 F=np.float32
 def V(*a): return np.array(a,F)
@@ -298,5 +299,5 @@ def milk():
     T.eyes(.920,.153,.0685,.100,d=.016); [T.line([(g*(.160+.0555*np.cos(a)),1.066+.050*np.sin(a)) for a in np.linspace(-.05,np.pi+.05,13)],.0122*np.sqrt(1-np.linspace(-1,1,13)**8*.7),'wire',.004,flat=.8) for g in(-1,1)]; T.cheeks(.780,.228,.059,.039); T.mouth(.790,.069,.066,.018,tongue=(.52,.70,.27))
     T.limbs(); return T.done(vis(**dict(LIMBS,body='#fff9f3',limb='#fff9f3',extra='#35b4f6',cap='#ee2f2c',wire='#1f1c1a',lens='#151312',dark='#1f1a18',tongue='#fb6f7a',blush='#fb7f8a',shoe='#ffcf0a',shoe2='#35b0f0',lace='#3aa9e6',sock='#ffffff',sole='#ffffff',eye='#171412')),'牛奶盒',base=.408)
 
-ms=[pineapple(),bean('barista',True),bean('bean',False),avocado(),milk()]
+ms=[slim(m,MATS) for m in(pineapple(),bean('barista',True),bean('bean',False),avocado(),milk())]
 s='[\n'+',\n'.join(json.dumps(m,separators=(',',':'),ensure_ascii=False) for m in ms)+'\n]\n'; (pathlib.Path(__file__).resolve().parent.parent/'toons.json').write_text(s,encoding='utf-8'); print(len(s)//1024,'KB')

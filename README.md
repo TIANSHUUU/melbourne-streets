@@ -23,6 +23,7 @@
 | `game.js` | 主角、路人、镜头、操作和互动 |
 | `toons.json` | 角色模型数据，由脚本生成，不要手改 |
 | `tools/toons.py` | 生成角色模型的脚本 |
+| `tools/slim.py` | 角色减面和远景版，由 `toons.py` 调用 |
 | `docs/design-notes.md` | 资料来源、设计决定和下一步 |
 | `docs/character-prompts.md` | 画角色设定图用的 prompt |
 | `docs/changelog.md` | 更新记录 |
@@ -45,7 +46,7 @@ python3 -m http.server 8000
 改形状：编辑 `tools/toons.py`，然后重新生成：
 
 ```bash
-pip install numpy scipy scikit-image fast-simplification trimesh embreex
+pip install numpy scipy scikit-image fast-simplification trimesh embreex meshoptimizer
 python3 tools/toons.py
 ```
 
