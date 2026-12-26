@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Flinders Lane 散步</title>
+<meta name="claude:search" content="A walkable stylised 3D street scene of Flinders Lane, Melbourne, opening on a sunny morning with a time-of-day slider from dawn to night. Play a cartoon pineapple in sunglasses, meet coffee bean, avocado and milk carton characters, walk with the keyboard or touch, enter a specialty coffee shop inside the red-brick Ross House, order a coffee, then sit on a milk crate in a mural laneway. Third-person walking simulator, coffee tour prototype, cosy exploration game, in Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+XiaoWei&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2e1b33;--paper:#fff1df;--green:#1f6f5c;--soft:#7a5b72}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:linear-gradient(#6ba2d2,#c3d6e4 50%,#ffe6b8 78%,#a39a92);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+button:hover{background:#185a4a}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 3px var(--green)}
+a{color:var(--green)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#intro{position:fixed;left:0;bottom:0;width:min(470px,100%);padding:26px 28px 22px;background:var(--paper);border-top-right-radius:22px}
+#intro h1{margin:0 0 8px;font:400 clamp(34px,6vw,46px)/1.1 "ZCOOL XiaoWei","Noto Sans SC",serif}
+#intro p{margin:0 0 14px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 16px;font-size:15px}
+#keys dt{font-weight:700}#keys dd{margin:0;color:var(--soft)}
+#intro small{display:block;margin-top:14px;font-size:13px;line-height:1.5;color:var(--soft)}
+@media(max-width:600px){#intro{padding:20px 18px 16px;border-radius:20px 20px 0 0}}
+</style>
+<canvas id="c" tabindex="0" aria-label="可行走的 Flinders Lane 3D 街景"></canvas>
+<section id="intro">
+  <h1>Flinders Lane 散步</h1>
+  <p>你是一只戴墨镜的菠萝。早上七点半，走进 Dukes 点一杯，再去小巷里找个牛奶箱坐下。</p>
+  <dl id="keys">
+    <dt>行走</dt><dd>WASD 或方向键，按住 Shift 快走</dd>
+    <dt>看四周</dt><dd>按住鼠标拖动，滚轮调远近</dd>
+    <dt>互动</dt><dd>靠近后按 E</dd>
+    <dt>时间</dt><dd>右上角可以从清晨调到夜晚，或按 T</dd>
+    <dt>手机</dt><dd>左半屏拖动行走，右半屏转视角</dd>
+  </dl>
+  <button id="go" disabled>正在搭街景…</button>
+  <small>风格化小样，非 Dukes 官方作品。Ross House 按文字资料搭建，街道长度有压缩，其余店面和小巷是虚构的。</small>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#route{position:absolute;left:16px;top:16px;margin:0;padding:12px 16px;list-style:none;background:var(--paper);border-radius:12px;font-size:15px;pointer-events:none}
+#route li{display:flex;gap:9px;align-items:center;color:var(--soft)}
+#route li::before{content:"";flex:none;width:13px;height:13px;border:2px solid currentColor;border-radius:50%}
+#route li.now{color:var(--ink);font-weight:700}
+#route li.done{color:var(--green)}#route li.done::before{background:var(--green)}
+#tools{position:absolute;right:16px;top:16px;display:flex;gap:8px}
+#tools button{background:var(--paper);color:var(--ink);font-weight:500;font-size:15px;padding:6px 14px}
+#tools button:hover{background:#fff}
+#time{position:absolute;right:16px;top:70px;width:326px;padding:12px 16px 10px;background:var(--paper);border-radius:12px;font-size:15px}
+#time input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--green)}
+#time div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#time div button{padding:4px 0;font-size:15px;font-weight:500;background:#f3d9bd;color:var(--ink)}#time div button:hover{background:#ecc9a4}
+#time div button[aria-pressed=true]{background:var(--green);color:#fff}
+#time label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}#time label input{width:18px;height:18px;accent-color:var(--green)}
+#act{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap}
+#note{position:absolute;left:16px;bottom:16px;width:330px;padding:14px 18px;background:var(--paper);border-radius:12px;font-size:15px;pointer-events:none}
+#note b{display:block;font-size:17px}
+.sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;padding:22px 24px;background:var(--paper);border-radius:16px}
+.sheet h2{margin:0 0 10px;font:400 28px/1.15 "ZCOOL XiaoWei","Noto Sans SC",serif}
+.sheet p{margin:0 0 12px}
+#menu div{display:grid;gap:8px}
+#menu div button{display:flex;justify-content:space-between;gap:12px;align-items:baseline;text-align:left;background:#f3d9bd;color:var(--ink)}
+#menu div button:hover{background:#ecc9a4}
+#menu span{font-weight:400;font-size:14px;color:#5c4256;text-align:right}
+#stick{position:absolute;width:110px;height:110px;margin:-55px;border:3px solid #fff9;border-radius:50%;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fffc}
+@media(max-width:860px){#note{left:50%;bottom:88px;transform:translateX(-50%);width:min(420px,calc(100% - 24px))}}
+@media(max-width:600px){#time{left:10px;right:10px;top:166px;width:auto}#route{left:10px;top:10px;padding:9px 12px;font-size:13px}#tools{right:10px;top:10px;flex-direction:column;align-items:flex-end}#tools button{font-size:13px;padding:6px 11px}}
+</style>
+<div id="hud" hidden>
+  <ul id="route"><li>找到 Ross House 的红砖拱</li><li>进 Dukes 点一杯</li><li>去小巷的牛奶箱坐坐</li></ul>
+  <div id="tools"><button id="clock" aria-expanded="false" aria-controls="time">时间 07:30</button><button id="home">回到起点</button><button id="help">说明</button></div>
+  <div id="time" hidden>
+    <input id="hour" type="range" min="5.5" max="22" step="0.05" value="7.5" aria-label="时间">
+    <div><button data-h="6.3">清晨</button><button data-h="7.5">早晨</button><button data-h="12.5">正午</button><button data-h="18.6">黄昏</button><button data-h="21">夜晚</button></div>
+    <label><input id="flow" type="checkbox">让时间自己走</label>
+  </div>
+  <div id="note" role="status" hidden></div>
+  <button id="act" hidden></button>
+  <div id="stick" hidden><i></i></div>
+  <section id="menu" class="sheet" role="dialog" aria-label="点咖啡" hidden>
+    <h2>今天喝点什么？</h2>
+    <div>
+      <button data-k="Flat white">1　Flat white<span>奶泡薄，咖啡味足</span></button>
+      <button data-k="手冲">2　手冲单品<span>干净、有果香</span></button>
+      <button data-k="Batch brew">3　Batch brew<span>批量滴滤，马上能喝</span></button>
+    </div>
+  </section>
+  <section id="info" class="sheet" role="dialog" aria-label="说明" hidden>
+    <h2>说明</h2>
+    <p><b>行走</b> WASD 或方向键，Shift 快走。<b>看四周</b> 拖动画面，滚轮调远近。<b>互动</b> 按 E 或点按钮。<b>时间</b> 点右上角或按 T。</p>
+    <p>Ross House 的花岗岩基座、砂岩柱、砖拱、凸窗和女像柱来自 <a href="https://vhd-dr.heritage.vic.gov.au/places/750" target="_blank" rel="noopener">维州遗产数据库</a>；店内的回收木墙和蓝绿地砖来自公开的店面介绍。拱的数量、家具位置和招牌是推测，邻近店面和小巷是虚构。</p>
+    <button id="close">继续走</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="toons.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
