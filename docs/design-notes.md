@@ -2,7 +2,7 @@
 
 ## 目标
 
-做一个覆盖墨尔本 CBD 各区域的线上 citywalk：走进老建筑里的咖啡馆和餐厅，顺便看懂街区历史。目前完成第一站：Flinders Lane 的 Dukes。
+做一个覆盖墨尔本 CBD 各区域的线上 citywalk：走进老建筑里的咖啡馆和餐厅，顺便看懂街区历史。目前完成两站：Flinders Lane 的 Dukes、Little William Street 的 Patricia。
 
 ## 已定的方向
 
@@ -16,6 +16,22 @@
 
 ## 哪些有依据
 
+### Patricia 站
+
+| 内容 | 依据 |
+|---|---|
+| Patricia 外观：深灰墙、侧面砖墙、黑框窗、凸面镜、牛奶箱、绿色矮柱、树 | 作者提供的照片 |
+| 壁画墙在店门正对面，上方是金属外墙 | 作者的照片和说明 |
+| 白墙、黑白地砖、窗台上的花 | [Time Out](https://www.timeout.com/melbourne/restaurants/patricia) |
+| 地砖拼字“STANDING ROOM ONLY”、sunshine 霓虹灯、Black / White / Filter 菜单 | [Medium 上的探店文章](https://medium.com/@patriciaaa620/patricia-coffee-brewers-1a14e0ca866b) |
+| 最高法院：青石基座、砂岩外墙、两层、每边约 85 米、中央圆顶图书馆，1874 至 1884 年 | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/829) |
+| 旧高等法院：红砖、青石门框、对称、平顶，1935 年加盖二楼 | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/782) |
+| 旧高等法院的爬藤 | [Victoria Law Foundation](https://www.victorialawfoundation.org.au/news/the-old-high-court-a-colourful-character-at-90) |
+| Law Courts Place 的旧称 | [eMelbourne](https://www.emelbourne.net.au/biogs/EM00845b.htm) |
+
+### Dukes 站
+
+
 | 内容 | 依据 |
 |---|---|
 | 1898 至 1900 年建成，花岗岩基座、砂岩柱、砖拱、弧形凸窗、女像柱、大檐口 | [Victorian Heritage Database](https://vhd-dr.heritage.vic.gov.au/places/750) |
@@ -27,10 +43,13 @@
 ## 哪些是推测或虚构
 
 - 推测：拱的数量（做了三个）、店内布局、家具位置、招牌样式。需要对照实地照片修改。
-- 虚构：邻近店面、小巷、壁画。街道长度有压缩。
+- Patricia 站推测：小巷朝向（按照片光线判断，店门朝东）、店内布局、招牌、霓虹灯位置、法院的开间数、从街上能看到圆顶、楼前的理发店（只有[个人回忆](https://danielbowen.com/?p=10831)）、后巷。
+- 虚构：邻近店面、Flinders Lane 的小巷、两站的壁画。Patricia 对面真实的壁画是别人的作品，所以另画了一幅，只保留深蓝底和粉橙丝带的感觉。街道长度有压缩。
 
 ## 性能
 
+- 省电模式每秒 30 帧、清晰度上限 1.2 倍。没开时，站着不动 3 秒也会降到 30 帧。
+- 换站是重新打开页面，上一条街的内存由浏览器清掉；`toons.json` 有缓存，不会重复下载。
 - 人影每两帧更新一次；帧率低时先关掉人影，再降低清晰度。
 - 角色有近景、远景两套面数，离镜头约 8 米切换，共用同一批顶点；镜头外的不画。减面的误差在 `tools/slim.py` 里调，五官比身体留得细。
 - 街景只占约 4.7 万面，重量主要在角色。以后每站单独载入一条街，角色共用；每站总面数不超过瘦身前的约 43 万面。
@@ -40,8 +59,8 @@
 
 1. 用实地照片校正 Dukes 门面和店内。
 2. 细化车、植物、橱窗，让街景跟角色的卡通画风更统一。
-3. 按下面的路线做其他站，先做 Patricia 老店。
-4. 首页改成 CBD 地图，点一站进一条街。
+3. 用实地照片校正 Patricia 店内。
+4. 按下面的路线做下一站。
 
 ## 路线草案（由西往东）
 
@@ -50,7 +69,7 @@
 | 站 | 讲什么 | 资料 |
 |---|---|---|
 | Higher Ground | 19 世纪发电站改成的餐厅 | [Wallpaper*](https://wallpaper.com/travel/australia/melbourne/restaurants/higher-ground) |
-| Patricia 老店 | 法律区：最高法院、旧高等法院。店铺所在楼的年份没查到 | [eMelbourne](https://www.emelbourne.net.au/biogs/EM00845b.htm)、[旧高等法院](https://www.dcceew.gov.au/parks-heritage/heritage/places/national/high-court-former) |
+| Patricia 老店 | 法律区，已完成。店铺所在楼的年份没查到 | 见上 |
 | The Tea Rooms 1892 | Block Arcade，原 Hopetoun Tea Rooms 的铺面 | [Wikipedia](https://en.wikipedia.org/wiki/Block_Arcade,_Melbourne) |
 | Dukes | Ross House，已完成 | 见上 |
 | Pellegrini's 和 Cafe Florentino | 意式咖啡和意大利餐馆进入墨尔本，同一条街两家 | [Pellegrini's](https://vhd.heritagecouncil.vic.gov.au/places/64427)、[Florentino](https://vhd.heritagecouncil.vic.gov.au/places/702) |

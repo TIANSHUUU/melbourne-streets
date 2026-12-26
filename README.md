@@ -1,6 +1,8 @@
 # Melbourne Streets
 
-一段可以走进去的墨尔本咖啡街景。你是一只戴墨镜的菠萝，早上七点半走在 Flinders Lane 上，进 Ross House 底层的 Dukes 点一杯咖啡，再去小巷里找个牛奶箱坐下。
+一个线上墨尔本 citywalk。你是一只戴墨镜的菠萝，从地图上选一站，走进老建筑里的咖啡馆，点一杯，读读街区的历史，再找个牛奶箱坐下。
+
+已开放两站：Flinders Lane 的 Dukes（`?stop=flinders`），Little William Street 的 Patricia（`?stop=patricia`）。
 
 **直接玩：** https://tianshuuu.github.io/melbourne-streets/
 
@@ -12,13 +14,16 @@
 | 看四周 | 拖动鼠标，滚轮调远近 | 右半屏拖动 |
 | 互动 | 靠近后按 E | 点按钮 |
 | 调时间 | 右上角，或按 T | 右上角 |
+| 省电 | 右上角，每秒 30 帧、清晰度略低 | 右上角 |
 
 ## 文件
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` | 页面和界面 |
-| `world.js` | 街道、建筑、咖啡馆、小巷，以及一天的光线（`DAYLIGHT` 表） |
+| `index.html` | 首页地图、界面，按 `?stop=` 只载入选中的那一站 |
+| `stage.js` | 每条街共用的工具：通用楼房、街具、天空，以及一天的光线（`DAYLIGHT` 表） |
+| `stops/flinders.js` | 第一站：Ross House、Dukes 和小巷 |
+| `stops/patricia.js` | 第二站：法院、Patricia 和壁画小巷 |
 | `toons.js` | 卡通角色的骨骼动作和材质 |
 | `game.js` | 主角、路人、镜头、操作和互动 |
 | `toons.json` | 角色模型数据，由脚本生成，不要手改 |
@@ -41,7 +46,7 @@ python3 -m http.server 8000
 
 ## 改角色
 
-改颜色：在 `game.js` 里找“角色”那段，`person('avocado', { shoe: '#4f9fd8' })` 的第二个参数就是颜色。
+改颜色：在 `game.js` 里找 `SKIN`，那里是各套配色；每站用哪些角色写在 `stops/*.js` 的 `sitters` 和 `walkers`。
 
 改形状：编辑 `tools/toons.py`，然后重新生成：
 
@@ -52,4 +57,4 @@ python3 tools/toons.py
 
 ## 说明
 
-这是个人的风格化作品，与 Dukes Coffee Roasters、Ross House 没有关联。街道长度有压缩，邻近店面和小巷是虚构的。
+这是个人的风格化作品，与 Dukes Coffee Roasters、Patricia Coffee Brewers、Ross House 和法院没有关联。街道长度有压缩，邻近店面是虚构的，壁画是原创图案。
