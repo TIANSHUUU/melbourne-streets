@@ -19,14 +19,14 @@
 |---|---|
 | `index.html` | 页面和界面 |
 | `world.js` | 街道、建筑、咖啡馆、小巷，以及一天的光线（`DAYLIGHT` 表） |
-| `toons.js` | 卡通角色的骨骼动作、描边和上色 |
+| `toons.js` | 卡通角色的骨骼动作和材质 |
 | `game.js` | 主角、路人、镜头、操作和互动 |
 | `toons.json` | 角色模型数据，由脚本生成，不要手改 |
 | `tools/toons.py` | 生成角色模型的脚本 |
 | `docs/design-notes.md` | 资料来源、设计决定和下一步 |
 | `docs/character-prompts.md` | 画角色设定图用的 prompt |
 | `docs/changelog.md` | 更新记录 |
-| `art/` | 角色设定图和 3D 模型 |
+| `art/` | 角色设定图 |
 
 没有构建步骤，3D 部分用 [Three.js](https://threejs.org/) 0.160.0，从 CDN 载入。
 
@@ -45,7 +45,7 @@ python3 -m http.server 8000
 改形状：编辑 `tools/toons.py`，然后重新生成：
 
 ```bash
-pip install numpy scikit-image fast-simplification
+pip install numpy scikit-image fast-simplification trimesh embreex
 python3 tools/toons.py
 ```
 

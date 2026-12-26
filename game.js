@@ -165,8 +165,6 @@ async function start() {
     for (const s of puffs) { const u = s.userData; u.t += dt; const k = u.t / 1.5; s.material.opacity = k < 1 ? (1 - k) * .55 : 0; s.position.y += dt * .22; s.scale.setScalar((u.k || .1) * (1 + k * 1.6)); }
     world.tram.position.z = -75 + (t * 9 + 38) % 190; if (world.tram.position.z > 75) world.tram.position.z = 75;
 
-    for (const p of [barista, ...sitters, ...walkers]) p.ink.visible = p.root.position.distanceToSquared(cam.position) < 900;   // 远处不画描边
-
     /* 触发点 */
     if (st.on) {
       if (st.step === 0 && Math.abs(st.x) < 9 && st.z > 2) { st.step = 1; route(); say('Ross House', '1898 至 1900 年间建成的仓库，墨尔本现存唯一由建筑师 John Sulman 设计的楼。拖动画面抬头看看砖拱。', 10); }

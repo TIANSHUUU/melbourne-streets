@@ -1,8 +1,9 @@
-# 卡通角色：用距离场做圆润的形状，转成网格并配好骨骼，写入上一级目录的 toons.json
-# 用法：pip install numpy scikit-image fast-simplification && python3 tools/toons.py
+# 卡通角色：按 art/ 里的设定图建模，配好骨骼，写入上一级目录的 toons.json
+# 用法：pip install numpy scikit-image fast-simplification trimesh embreex && python3 tools/toons.py
+# 单位换算：设定图里菠萝高 1018 像素，对应 1.55
 import numpy as np, json, base64, pathlib
 from skimage.measure import marching_cubes
-import fast_simplification as fs
+import fast_simplification as fs, trimesh
 F=np.float32
 def V(*a): return np.array(a,F)
 def ln(p): return np.sqrt((p*p).sum(-1))
@@ -16,9 +17,10 @@ def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b+(a-b)*h-k*h*(1-h)
 def smax(a,b,k): return -smin(-a,-b,k)
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 MATS=['body','body2','mark','limb','shoe','shoe2','lace','sole','tread','sock','leaf','leaf2','dark','white','lens','gloss','blush','tongue','extra','extra2','wire']
-FLAT={'mark','gloss','blush','tongue','white','tread','wire'}        # 这些小细节不描边
+GLOSS=dict(lens=1.,wire=.75,dark=.0,mark=.26,body=.2,limb=.2,leaf=.16,leaf2=.18,shoe=.2,shoe2=.2,lace=.24,white=.5,tongue=.5,sock=.12,sole=.2,blush=.2)   # 高光强弱
 # 骨骼：0 胯 1 身体 2 头顶 3/4 上臂 5/6 前臂 7/8 手 9/10 大腿 11/12 小腿 13/14 脚 15 眼睛
-HX,HY,KY,AY=.115,.43,.265,.115
+HX,SX,HY,KY,AY=.131,.157,.42,.30,.185
+UA,FA=.105,.095                                               # 上臂、前臂长度
 
 class Toon:
     def __init__(s,name,sx=.27,sy=.80,eye=.9): s.name,s.sx,s.sy,s.eye,s.o=name,sx,sy,eye,[]
@@ -63,87 +65,130 @@ class Toon:
         for g in(-1,1): z=s.z(g*dx,y); s.blob((g*dx,y,z+.001),(a,b,.013),'dark',W); s.blob((g*dx+.009,y+b*.38,z+.0125),(a*.36,b*.3,.004),'white',W,8,6); s.blob((g*dx-.009,y-b*.4,z+.0115),(a*.18,b*.14,.003),'white',W,8,5)
     def cheeks(s,y,dx,a=.034,b=.02):
         for g in(-1,1): s.decal(s.oval(g*dx,y,a,b,16),'blush',.0035,rings=2)
-    def limbs(s,ra=.036,rl=.043,kick=True):
+    def limbs(s,ra=.039,rl=.054):
         for i,g in enumerate((-1,1)):
-            sx,sy=g*s.sx,s.sy; aw=lambda v,i=i:np.stack([(a:=ss(.45,1.55,(s.sy-v[:,1])/.17)),1-a],-1)
-            ys=np.linspace(.03,-.36,14); s.tube([(sx,sy+y,0) for y in ys],ra,'limb',('arm',i),nu=10)
+            sx,sy=g*s.sx,s.sy; s.tube([(sx,sy+y,0) for y in np.linspace(.04,-UA-FA-.03,16)],ra,'limb',('arm',i),nu=16)
+            A=g*np.radians(45); c,sn=np.cos(A),np.sin(A); R=np.array([[c,sn,0],[-sn,c,0],[0,0,1]],F)          # 设定图里手臂斜 45 度，这里转成自然下垂
+            O=V(sx,sy-UA-FA-.062,0)
             def hand(p,g=g):
-                q=p-V(sx,sy-.35,0); d=el(q,(0,-.052,0),(.05,.06,.056)); d=smin(d,rc(q,(0,.02,0),(0,-.03,0),ra+.002,.045),.02)
-                for k in range(4): d=smin(d,rc(q,(g*.012,-.098+.004*abs(k-1.4),.037-.0245*k),(-g*.038,-.082,.036-.024*k),.0205,.0185),.007)
-                return smin(d,rc(q,(g*.0,-.035,.05),(-g*.045,-.052,.052),.021,.018),.009)
-            s.mc(hand,(sx-.09,sy-.51,-.08),(sx+.09,sy-.30,.1),.0055,800,'limb',7+i)
-            x=g*HX; s.tube([(x,y,0) for y in np.linspace(HY+.03,.1,13)],rl,'limb',('leg',i),nu=10)
-            s.tube([(x,.165,0),(x,.15,0),(x,.1,0),(x,.07,0)],[.049,.052,.05,.05],'sock',13+i,nu=12)
-            def up(p,x=x): q=p-V(x,0,0); d=smin(el(q,(0,.052,.085),(.066,.056,.088)),el(q,(0,.066,-.012),(.06,.066,.07)),.045); d=smin(d,rc(q,(0,.07,-.004),(0,.112,-.006),.052,.055),.03); d=smax(d,-(ln(q*V(1,0,1)+V(0,0,.004))-.047+100*(q[...,1]<.1)),.006); return smax(d,.03-q[...,1],.006)
-            s.mc(up,(x-.09,0,-.11),(x+.09,.15,.2),.0055,1100,'shoe',13+i)
-            s.mc(lambda p,x=x:smax(up(p)-.0045,smax(p[...,2]+.022,p[...,1]-.105,.004),.004),(x-.09,0,-.11),(x+.09,.14,.0),.005,350,'shoe2',13+i)
-            s.mc(lambda p,x=x:smax(smax(smin(rc((p-V(x,0,0))*V(1,0,1),(0,0,-.018),(0,0,.098),.069,.073),9+0*p[...,0],.01),np.abs(p[...,1]-.021)-.0205,.008),-9+0*p[...,0],.001),(x-.09,-.005,-.11),(x+.09,.05,.2),.0055,550,'sole',13+i)
-            for k in range(3):
-                zz=.05+.03*k; yy=lambda a:max((h for h in np.linspace(.03,.15,120) if up(V(x+a,h,zz)[None])[0]<0),default=.03); s.tube([(x+a,yy(a)+.003,zz+.006*np.cos(a*30)) for a in np.linspace(-.036,.036,7)],.0095,'lace',13+i,nu=7)
-    def done(s,colors,label):
-        vv,tt,nn,mm,ww,oo=[],[],[],[],[],[]; off=0
-        for v,t,mat,N,W in s.o:
-            n=len(v); w=np.zeros((n,16),F)
-            if isinstance(W,int): w[:,W]=1
-            elif W[0]=='arm': d=s.sy-v[:,1]; i=W[1]; a=ss(.09,.25,d); c=ss(.31,.36,d)*0; w[:,3+i]=1-a; w[:,5+i]=a*(1-c); w[:,7+i]=a*c
-            elif W[0]=='leg': i=W[1]; a=1-ss(KY-.075,KY+.075,v[:,1]); w[:,9+i]=1-a; w[:,11+i]=a
-            vv.append(v);tt.append(t+off);nn.append(N);mm.append(np.full(n,MATS.index(mat)));ww.append(w);oo.append(np.full(n,0 if mat in FLAT else 255) if mat not in('leaf','leaf2') else np.round(255*np.clip((1-np.repeat(np.linspace(0,1,n//3),3)**2.2)*.95,.02,1)).astype(int)); off+=n
-        v,t,N,m,w,o=map(np.concatenate,(vv,tt,nn,mm,ww,oo)); k=np.argsort(-w,1)[:,:4]; w=np.take_along_axis(w,k,1); w8=np.round(w*255).astype(int); w8[:,0]+=255-w8.sum(1)
-        a=[(g*s.sx,s.sy,0) for g in(-1,1)]; J=[(0,HY,0),(0,HY,0),(0,s.top,0)]+a+[(x,y-.17,0) for x,y,_ in a]+[(x,y-.35,0) for x,y,_ in a]+[(g*HX,HY,0) for g in(-1,1)]+[(g*HX,KY,0) for g in(-1,1)]+[(g*HX,AY,0) for g in(-1,1)]+[(0,s.eye,0)]
-        b=lambda a,ty:base64.b64encode(np.ascontiguousarray(a).astype(ty).tobytes()).decode(); print(s.name,off,'verts',len(t),'tris')
-        return dict(name=s.name,label=label,n=off,colors=colors,joints=[[round(float(c),4) for c in j] for j in J],pos=b(np.round(v*16000),'<i2'),nor=b(np.round(N*127),'i1'),mat=b(m,'u1'),out=b(o,'u1'),si=b(k,'u1'),sw=b(w8,'u1'),idx=b(t,'<u2'))
+                q=(p-O)@R; q=q*V(-g,1,1)                      # q：设定图坐标，+x 朝身体
+                d=el(q,(-.008,.0,-.006),(.076,.088,.078)); d=smin(d,rc(q,(.056,.066,0),(.02,.03,0),.036,.05),.03)
+                d=smin(d,rc(q,(.046,.040,.014),(.062,.012,.032),.040,.035),.012)                             # 拇指
+                for a,b,e,r in(((-.022,.006,.052),(.018,.004,.064),(.040,-.008,.042),.033),((-.024,-.041,.040),(.020,-.040,.054),(.044,-.043,.026),.028),((-.006,-.073,.022),(.020,-.073,.034),(.036,-.072,.012),.022)):
+                    d=smin(d,smin(rc(q,a,b,r*.92,r),rc(q,b,e,r,r*.95),.018),.010)
+                return d
+            s.mc(hand,O-.13,O+.13,.0038,3400,'limb',7+i)
+            x=g*HX; X=g*SX
+            s.tube([(x+(X-x)*k*.35,y,-.002) for k,y in zip(np.linspace(0,1,12),np.linspace(HY+.02,.20,12))],np.linspace(rl*.96,rl*1.04,12),'limb',('leg',i),nu=20)
+            xs=x+(X-x)*.4; s.tube([(xs,y,-.003) for y in(.283,.281,.274,.262,.23,.17)],[.052,.062,.069,.0715,.072,.072],'sock',13+i,nu=24)
+            up=lambda p,X=X:s.shoe(p-V(X,0,0))
+            s.mc(up,(X-.14,.03,-.14),(X+.14,.24,.26),.0058,2600,'shoe',13+i)
+            def grn(p,up=up):
+                y,z=p[...,1],p[...,2]; u=np.clip((z+.119)/.206,0,1); h=.056+.112*np.maximum(1-u**2.1,0)**.62; return smax(up(p)-.0042,smax(y-h,z-.087,.004),.007)
+            s.mc(grn,(X-.14,.03,-.14),(X+.14,.19,.11),.0055,1700,'shoe2',13+i)
+            def sole(p,X=X):
+                q=p-V(X,0,0); w=.142-.016*ss(.02,-.12,q[...,2])-.012*ss(.12,.25,q[...,2]); a=rc(q*V(1,0,1),(0,0,.018),(0,0,.108),.001,.001); d2=np.sqrt((q[...,0]/w*.142)**2+np.maximum(np.maximum(q[...,2]-.112,-.0-q[...,2]+.006),0)**2)-.142+.012*ss(0,-.13,q[...,2])
+                return smax(smax(d2,-q[...,2]-.128,.03),np.abs(q[...,1]-.0305)-.0315,.034)
+            s.mc(sole,(X-.16,-.01,-.15),(X+.16,.075,.28),.0055,2200,'sole',13+i)
+            for zz in(.088,.129,.168):
+                pts=[]
+                for k in np.linspace(-1,1,11):
+                    a=k*.058; z0=zz-.012*k*k; h=np.linspace(.05,.24,700,dtype=F); q=np.stack([np.full_like(h,X+a),h,np.full_like(h,z0)],-1); w=np.where(up(q)<0)[0]; pts.append((X+a,float(h[w[-1]])+.0085,z0))
+                e=np.abs(np.linspace(-1,1,11)); s.tube(pts,.0172*np.sqrt(np.clip(1-e**7,.12,1)),'lace',13+i,nu=12)
+    @staticmethod
+    def shoe(q):
+        d=smin(el(q,(0,.050,.118),(.121,.102,.124)),el(q,(0,.055,-.012),(.119,.150,.107)),.045); d=smin(d,rc(q,(0,.10,.0),(0,.178,-.022),.104,.076),.03)
+        d=smin(d,rc(q,(0,.09,.03),(0,.128,.062),.095,.074),.03)
+        return smax(smax(d,q[...,1]-.224,.024),.05-q[...,1],.004)
+    def done(s,colors,label,base=.39):
+        vv,tt,nn,mm,ww,gg,ll,oo=[],[],[],[],[],[],[],[]; off=0
+        for part in s.o:
+            v,t,mat,N,W=part[:5]; n=len(v); w=np.zeros((n,16),F)
+            if isinstance(W,int): w[:,W]=1; grp=0 if W in(1,2,15) else W
+            elif W[0]=='arm': d=s.sy-v[:,1]; i=W[1]; a=ss(UA-.075,UA+.075,d); w[:,3+i]=1-a; w[:,5+i]=a; grp=7+i
+            else: i=W[1]; a=1-ss(KY-.06,KY+.06,v[:,1]); w[:,9+i]=1-a; w[:,11+i]=a; grp=13+i
+            vv.append(v);tt.append(t+off);nn.append(N);mm.append(np.full(n,MATS.index(mat)));ww.append(w);gg.append(np.full(n,round(255*GLOSS.get(mat,.4))));oo.append(np.full(n,grp)); ll.append(part[5] if len(part)>5 else np.full(n,128)); off+=n
+        v,t,N,m,w,g,l,grp=map(np.concatenate,(vv,tt,nn,mm,ww,gg,ll,oo))
+        thin=[MATS.index(x) for x in('mark','blush','white','tongue','dark')]   # 薄贴片不投影，免得留下污渍
+        ao=np.ones(off,F); rng=np.random.default_rng(3); K=96
+        for q in np.unique(grp):                                # 每组零件各自算遮蔽，互相会动的不算
+            ix=np.where(grp==q)[0]; M=trimesh.Trimesh(v,t[(grp[t[:,0]]==q)&~np.isin(m[t[:,0]],thin)],process=False); hit=np.zeros(len(ix),F)
+            for _ in range(K):
+                d=rng.normal(size=(len(ix),3)); d/=np.linalg.norm(d,axis=1)[:,None]; d=d+N[ix]*1.001; d/=np.linalg.norm(d,axis=1)[:,None]
+                loc,ri,_=M.ray.intersects_location(v[ix]+N[ix]*.0035,d,multiple_hits=False); D=np.linalg.norm(loc-v[ix][ri],axis=1); hit[ri]+=np.clip(1-D/.30,0,1)**.8
+            ao[ix]=1-hit/K
+        ao*=.93+.07*np.clip(N[:,1]+.4,0,1)
+        k=np.argsort(-w,1)[:,:4]; w=np.take_along_axis(w,k,1); w8=np.round(w*255).astype(int); w8[:,0]+=255-w8.sum(1)
+        a=[(x*s.sx,s.sy,0) for x in(-1,1)]; J=[(0,HY,0),(0,HY,0),(0,s.top,0)]+a+[(x,y-UA,0) for x,y,_ in a]+[(x,y-UA-FA,0) for x,y,_ in a]+[(x*HX,HY,0) for x in(-1,1)]+[(x*HX,KY,0) for x in(-1,1)]+[(x*HX,AY,0) for x in(-1,1)]+[(0,s.eye,0)]
+        b=lambda a,ty:base64.b64encode(np.ascontiguousarray(a).astype(ty).tobytes()).decode(); print(s.name,off,'verts',len(t),'tris'); assert off<65536
+        return dict(name=s.name,label=label,n=off,base=base,colors=colors,joints=[[round(float(c),4) for c in j] for j in J],pos=b(np.round(v*16000),'<i2'),nor=b(np.round(N*127),'i1'),mat=b(m,'u1'),ao=b(np.round(np.clip(ao,0,1)*255),'u1'),tone=b(l,'u1'),gloss=b(g,'u1'),si=b(k,'u1'),sw=b(w8,'u1'),idx=b(t,'<u2'))
 LIMBS=dict(dark='#1d2440',wire='#1d2440',white='#ffffff',sock='#e8f3f8',sole='#ffffff',blush='#f58a6a',tongue='#f2766b',tread='#8f97a8')
 
-def leaf(T,base,az,tilt,L,Wd,curl,mats=('leaf','leaf2'),bone=2):
-    m=11; u=np.linspace(0,1,m); out=V(np.sin(az),0,np.cos(az)); side=V(np.cos(az),0,-np.sin(az)); p=np.array(base,F); C=[p.copy()]; ang=tilt
-    for i in range(1,m): ang=tilt+curl*u[i]; p=p+(out*np.sin(ang)+V(0,1,0)*np.cos(ang))*L/(m-1); C.append(p.copy())
-    C=np.array(C); w=Wd*np.sin(np.pi*np.clip(u*.8+.2,0,1))**.8*(1-u**4)+.0005
-    for h,mt in((-1,mats[0]),(1,mats[1])):                     # 左右两半，一亮一暗
-        v=[];N=[];t=[]
-        for i in range(m):
-            d=C[min(i+1,m-1)]-C[max(i-1,0)]; d=d/np.linalg.norm(d); up=np.cross(side,d); up=up/np.linalg.norm(up); th=.02*(1-u[i])+.0012
-            for q,n in((C[i]-up*th*.0+up*th,up*.9+side*h*.2),(C[i]+side*h*w[i]+up*th*1.2,side*h),(C[i]-up*th,-up*.9+side*h*.2)): v.append(q); N.append(n/np.linalg.norm(n))
-        for i in range(m-1):
-            for j in range(2): A,B,Cc,D=i*3+j,i*3+j+1,i*3+3+j,i*3+4+j; t+=[(A,Cc,B),(B,Cc,D)]
-        v=np.array(v,F);N=np.array(N,F);t=np.array(t); g=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); bad=(g*N[t].mean(1)).sum(-1)<0; t[bad]=t[bad][:,::-1]; T.o.append((v,t,mt,N,bone))
+def smooth_normals(v,t):
+    g=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); N=np.zeros_like(v); [np.add.at(N,t[:,k],g) for k in range(3)]; return N/np.maximum(ln(N),1e-9)[:,None]
+def leaf(T,az,P0,P1,P2,W,TH,mat,s0=.17,nt=20,nu=18):
+    """一片厚叶子：沿贝塞尔曲线扫掠的椭圆截面；P 是（离中轴的距离，高度）"""
+    out=V(np.sin(az),0,np.cos(az)); side=V(np.cos(az),0,-np.sin(az)); up=V(0,1,0); t=1-(1-np.linspace(0,1,nt))**1.5; Q=[out*a+up*b for a,b in(P0,P1,P2)]
+    C=np.array([(1-u)**2*Q[0]+2*u*(1-u)*Q[1]+u*u*Q[2] for u in t],F); D=np.gradient(C,axis=0); D/=ln(D)[:,None]
+    q=s0+(1-s0)*t; prof=np.sqrt(np.clip(1-np.abs(2*q-1)**2.1,0,1))*(.82+.36*np.sin(np.pi*np.clip(q-.02,0,1)))/1.18; prof[-1]=0
+    v=[];tone=[]
+    for i in range(nt):
+        n=np.cross(D[i],side); n/=np.linalg.norm(n); n=n if n@(up*.3+out*.05*(abs(D[i][1])<.95)+(out if abs(D[i][1])>=.95 else up))>0 else -n
+        for a in np.linspace(0,2*np.pi,nu,endpoint=False): v.append(C[i]+side*np.cos(a)*W*prof[i]+n*np.sin(a)*TH*prof[i]); tone.append(124+16*t[i]+14*np.sin(a)-16*(1-t[i])**2)
+    f=[z for i in range(nt-1) for j in range(nu) for z in((i*nu+j,i*nu+(j+1)%nu,(i+1)*nu+j),(i*nu+(j+1)%nu,(i+1)*nu+(j+1)%nu,(i+1)*nu+j))]; v=np.array(v,F); f=np.array(f)
+    N=smooth_normals(v,f); N[-nu:]=D[-1]; ctr=np.repeat(C,nu,0)
+    if ((v-ctr)*N).sum()<0: f=f[:,::-1]; N[:-nu]*=-1
+    T.o.append((v,f,mat,N,2,np.clip(tone,0,255)))
 
 def pineapple():
-    T=Toon('pineapple',sx=.262,sy=.76,eye=.9); T.top=1.1
-    T.body=lambda p:rc(p*V(1,1,1.08),(0,.70,0),(0,.845,0),.292,.262)
-    T.mc(T.body,(-.34,.36,-.32),(.34,1.16,.32),.011,2600,'body',1)
-    for row,y in enumerate((.50,.60,.70,.80,.90,1.0)):          # 身上的 V 形纹，避开脸
-        n=9; 
-        for k in range(n):
-            a=(k+.5*(row%2))/n*2*np.pi; R=[]
-            for dx,dy in((-.034,-.02),(-.017,0),(0,.02),(.017,0),(.034,-.02)):
-                b=a+dx/.27; g=np.linspace(.05,.4,500,dtype=F); q=np.stack([np.sin(b)*g,np.full_like(g,y+dy),np.cos(b)*g],-1); i=np.where(T.body(q)<0)[0][-1]; R.append(q[i])
-            c=R[2]
-            if c[2]>.1 and abs(c[0])<.235 and .60<y<.99: continue
-            if c[2]>.18 and .55<y<.62 and abs(c[0])<.1: continue
-            T.tube(R,.0085,'mark',1,nu=6,flat=.45,N0=T.nrm)
-    b=(0,1.075,0)
-    for k in range(7): leaf(T,b,k/7*6.283+.2,.98,.27,.062,.5)
-    for k in range(6): leaf(T,(0,1.09,0),k/6*6.283+.52,.62,.36,.07,.34)
-    for k in range(4): leaf(T,(0,1.1,0),k/4*6.283,.28,.42,.074,.18)
-    leaf(T,(0,1.1,-.01),0,-.02,.50,.08,.0); leaf(T,(0,1.1,.01),np.pi/2,.03,.46,.07,.0); leaf(T,(0,1.075,.05),0,.2,.25,.074,.05)
-    ey=.892; dx=.112; R=.09                                      # 圆墨镜
+    T=Toon('pineapple',sx=.300,sy=.655,eye=.9); T.top=1.1; A,Y0,HU,HL,n=.339,.70,.437,.357,2.34
+    bk=lambda y:.905+.085*ss(.88,1.08,y)
+    def body(p):
+        x,y,z=p[...,0],p[...,1],p[...,2]; q=np.sqrt(x*x+(z/bk(y))**2)/A; u=np.where(y>Y0,(y-Y0)/HU,(Y0-y)/HL); return ((q**n+np.abs(u)**n)**(1/n)-1)*.31
+    T.body=body
+    nv,nu=56,64; v=[]                                          # 身体：规整的旋转网格，反光才平滑
+    for a in np.linspace(-np.pi/2,np.pi/2,nv):
+        h=np.abs(np.sin(a))**(2/n)*np.sign(a); R=A*np.cos(a)**(2/n) if abs(a)<np.pi/2-1e-6 else 0; y=Y0+h*(HU if h>0 else HL)
+        for b in np.linspace(0,2*np.pi,nu,endpoint=False): v.append((R*np.sin(b),y,R*np.cos(b)*bk(y)))
+    v=np.array(v,F); f=np.array([z for i in range(nv-1) for j in range(nu) for z in((i*nu+j,i*nu+(j+1)%nu,(i+1)*nu+j),(i*nu+(j+1)%nu,(i+1)*nu+(j+1)%nu,(i+1)*nu+j))]); N=smooth_normals(v,f); N[:nu]=(0,-1,0); N[-nu:]=(0,1,0); T.add(v,f,'body',N,1)
+    def side(z,y=.8505): g=np.linspace(0,.4,900,dtype=F); q=np.stack([g,np.full_like(g,y),np.full_like(g,z)],-1); return float(g[np.where(body(q)<0)[0][-1]])
+    for row,y in enumerate((1.058,.946,.838,.732,.620,.510,.414)):    # 凸起的 V 形纹，每圈 10 个，隔行错开
+        for k in range(12):
+            a=(k+.5*(row%2))/10*2*np.pi if k<10 else np.radians(30*(2*k-21))
+            if (k>9)!=(row==5 and np.cos(a)>.3): continue                # 正面下方那排只有两个
+            R=[]; g=np.linspace(.03,.42,900,dtype=F); w=A*max(1-abs((y-Y0)/(HU if y>Y0 else HL))**n,0)**(1/n)
+            cx=np.sin(a)*w
+            if np.cos(a)>0 and ((row==1 and abs(cx)<.2) or (row in(2,3) and abs(cx)<.33) or (row==4 and abs(cx)<.15)): continue
+            if row==6 and k%5: continue
+            for dx,dy in((-.047,-.0255),(-.044,-.0225),(-.034,-.013),(-.019,.0015),(-.006,.0145),(0,.0172),(.006,.0145),(.019,.0015),(.034,-.013),(.044,-.0225),(.047,-.0255)):
+                b=a+dx/max(w,.12); q=np.stack([np.sin(b)*g,np.full_like(g,y+dy),np.cos(b)*g],-1); R.append(q[np.where(body(q)<0)[0][-1]])
+            T.tube(R,.0140*np.array([.45,.85,1,1,1,1,1,1,1,.85,.45]),'mark',1,nu=10,flat=.72,N0=T.nrm)
+    AZ=[np.radians(q) for q in(52.5,127.5,232.5,307.5)]         # 三层侧叶，每层 4 片
+    for a in AZ: leaf(T,a,(.05,1.045),(.25,1.275),(.448,1.158),.092,.076,'leaf')
+    for a in AZ: leaf(T,a,(.05,1.075),(.19,1.415),(.442,1.278),.092,.078,'leaf')
+    for a in AZ: leaf(T,a,(.03,1.10),(.12,1.480),(.330,1.432),.090,.080,'leaf')
+    leaf(T,0,(0,1.12),(0,1.33),(0,1.553),.098,.090,'leaf',s0=.1)
+    for k in range(4): leaf(T,k*np.pi/2,(.115,1.055),(.205,1.245),(.118,1.415),.097,.056,'leaf2',s0=.05)
+    ey=.8545; dx=.1385; R=.109                                    # 圆墨镜
     for g in(-1,1):
-        zc=T.z(g*dx,ey)+.012; ya=g*.36; c,s=np.cos(ya),np.sin(ya); M=lambda x,y,z,g=g,c=c,s=s,zc=zc:(g*dx+x*c+z*s,ey+y,zc-x*s+z*c)
-        n=26; q=np.linspace(0,2*np.pi,n,endpoint=False); vs=[];N=[];t=[]
-        for rr,zz,nz in((1.,-.014,-.2),(1.04,.0,0),(1.,.013,.45),(.8,.021,.95),(.4,.026,1),(.02,.027,1)):
-            for a in q: vs.append(M(R*rr*np.cos(a),R*rr*np.sin(a),zz)); k=np.sqrt(max(0,1-nz*nz)); o=M(np.cos(a)*k,np.sin(a)*k,nz); o0=M(0,0,0); N.append(np.array(o)-np.array(o0))
-        for i in range(5):
-            for j in range(n): t+=[(i*n+j,i*n+(j+1)%n,(i+1)*n+j),(i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j)]
-        T.add(vs,t,'lens',N,1)
-        def quad(P,mat,h):
-            vs=[M(x,y,.0275-.012*((x*x+y*y)/R**2)**1.3+h) for x,y in P]; nn=np.array(M(0,0,1))-np.array(M(0,0,0)); T.add(vs,[(0,i,i+1) for i in range(1,len(P)-1)],mat,[nn]*len(P),1)
-        quad([(-.03,.062),(.028,.066),(-.036,-.062),(-.066,-.036)],'gloss',.002)
-        quad([(-.052+.017*np.cos(a)*.8-.012*np.sin(a),.040+.017*np.sin(a)+.006*np.cos(a)) for a in np.linspace(0,6.283,10,endpoint=False)],'white',.004)
-        T.tube([M(g*R*.98,.02,0)]+[(g*x,ey+.03-.004*k,z) for k,(x,z) in enumerate(((.236,.135),(.266,.07),(.276,-.02)))],.0095,'wire',1)
-        T.line([(g*(.075+.075*k),1.018+.016*np.sin(k*np.pi*.9+.35)) for k in np.linspace(0,1,7)],[.006,.011,.013,.013,.012,.010,.006],'wire',.003)
-    T.tube([(x,ey+.012+.010*(1-(x/.03)**2),T.z(0,ey)+.022) for x in np.linspace(-.032,.032,6)],.010,'dark',1)
-    T.cheeks(.785,.168,.036,.021); T.smile(0,.792,.088,.098); T.limbs()
-    return T.done(dict(LIMBS,body='#f8a50c',mark='#d9720a',limb='#f8a50c',leaf='#45a63c',leaf2='#23722f',lens='#262c42',gloss='#5d647c',shoe='#ee5a18',shoe2='#2f8f46',lace='#2f8f46'),'菠萝')
+        ya=g*.20; c,sn=np.cos(ya),np.sin(ya); zc=T.z(g*dx,ey)+.016; M=lambda x,y,z:np.array((g*dx+x*c+z*sn,ey+y,zc-x*sn+z*c),F); m=40; q=np.linspace(0,2*np.pi,m,endpoint=False)
+        def ring(prof,mat):
+            v=[M(r*np.cos(a),r*np.sin(a),z) for r,z in prof for a in q]; f=np.array([z for i in range(len(prof)-1) for j in range(m) for z in((i*m+j,i*m+(j+1)%m,(i+1)*m+j),(i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j))]); v=np.array(v,F); N=smooth_normals(v,f); k=((N*(v-M(0,0,-.05))).sum(-1)>0).mean()
+            if k<.5: f=f[:,::-1]; N=-N
+            T.o.append((v,f,mat,N,1))
+        rt=.0125; ring([(R-rt+rt*np.cos(a),rt*1.25*np.sin(a)) for a in np.linspace(-np.pi*.75,np.pi*1.0,14)],'wire'); ring([(R-rt*1.3,.002),(R*.72,.007),(R*.4,.0105),(.001,.012)],'lens')
+        hl=[M(x,y,.0135-.010*((x*x+y*y)/R**2)) for x,y in((-.074,.040),(-.062,.052),(-.046,.063),(-.028,.071))]; T.tube(hl,[.010,.0135,.0135,.010],'white',1,nu=10,flat=.25,N0=lambda p:M(0,0,1)-M(0,0,0))
+        T.tube([M(g*(R-.008),.0,.0)]+[(g*(side(z)+.006),ey-.004,z) for z in np.linspace(.19,-.15,14)],[.012]+[.0188]*14,'wire',1,nu=12,flat=.7,N0=lambda p:np.array((g*1.,0,.0001+p[2]*2.5),F)/np.hypot(1,p[2]*2.5))
+        T.line([(g*(.139+.044*k),.992+.017*(1-k*k)-.010*k*k) for k in np.linspace(-1,1,9)],.0125*np.sqrt(1-np.linspace(-1,1,9)**8*.7),'wire',.004,flat=.8)
+    T.tube([(x,ey+.024+.012*(1-(x/.034)**2),T.z(0,ey)+.026-6*x*x) for x in np.linspace(-.036,.036,9)],.0115,'wire',1,nu=12)
+    for g in(-1,1): T.decal(T.oval(g*.227,.712,.044,.033,24),'blush',.0035,rings=4)
+    top=lambda k:.717+.014*k*k; W0,H0=.119,.145                        # 大笑的嘴
+    def mouth(e,o):
+        a=np.linspace(0,np.pi,25)[1:-1]; pts=[((W0+e)*k,top(k)+e) for k in np.linspace(-1,1,17)]+[((W0+e)*np.sign(np.cos(b))*abs(np.cos(b))**.86,top(1)*(1-np.sin(b)**.8)+top(0)*np.sin(b)**.8-(H0+e)*np.sin(b)**1.02) for b in a]; T.decal(pts,'wire' if o else 'dark',.004 if o else .0065,rings=6)
+    mouth(.0,1); mouth(-.0125,0)
+    T.decal([(.093*k,top(k)-.0165+.002*(1-k*k)) for k in np.linspace(-1,1,13)]+[(.092*k,top(k)-.0165-.047*(1-abs(k)**3.2)**.6) for k in np.linspace(1,-1,17)[1:-1]],'white',.0125,rings=4)
+    T.decal([(.066*np.cos(b),.610+(.036*np.sin(b)-(.010*np.exp(-(np.cos(b)/.22)**2) if np.sin(b)>0 else 0))) for b in np.linspace(0,2*np.pi,28,endpoint=False)],'tongue',.0125,rings=4)
+    T.limbs(); return T.done(dict(LIMBS,body='#ffc112',mark='#ffcd30',limb='#ffc112',leaf='#2d7320',leaf2='#5fa232',wire='#1b1a1c',lens='#0e0e11',dark='#40120a',tongue='#fb6a50',blush='#f8714c',shoe='#ff7a20',shoe2='#30761f',lace='#2d7320',sock='#fffaf4',sole='#fffcf8'),'菠萝',base=.344)
 
 def bean(name,apron):
     T=Toon(name,sx=.262,sy=.77,eye=.86); T.top=1.1

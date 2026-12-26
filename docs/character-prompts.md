@@ -1,13 +1,15 @@
 # 角色图 prompt
 
-用图片模型画角色设定图，再用图片转 3D 工具生成模型，替换现在脚本生成的角色。
+用图片模型画角色的四个角度，再按图量尺寸，在 `tools/toons.py` 里建模。
+
+进度：菠萝已完成；咖啡豆、牛油果、牛奶盒待画。
 
 ## 怎么用
 
 1. 每个角色新开一个对话，先发“正面图” prompt。菠萝要附上头像原图。
 2. 正面图满意后，在**同一个对话**里依次发“侧面”“背面”“四分之三侧面”。
 3. 每个角度单独一张图，不要拼在一起。
-4. 先只做菠萝。定稿后，把菠萝正面图附给其他角色当画风参考。
+4. 画其他角色时，附上 `art/pineapple-front.png` 当画风参考。
 5. 图片放进 `art/`，命名见文末。
 
 ## 1. 菠萝（主角）
@@ -102,7 +104,7 @@ Image: one character only, full body, centered, filling about 80 percent of the 
 
 ## 收图前检查
 
-- 手臂没有贴着身体，两腿分开。粘在一起的话，转成 3D 后没法单独动。
+- 手臂没有贴着身体，两腿分开。粘在一起的话，量不准尺寸，也没法单独动。
 - 四个角度的配色、比例、鞋子一致。
 - 整个角色都在画面里，叶尖和鞋底没有被裁掉。
 - 没有地面影子、文字和水印。
@@ -121,5 +123,3 @@ Keep everything the same, but move both arms further away from the body so there
 pineapple-front.png   pineapple-side.png   pineapple-back.png   pineapple-34.png
 barista-front.png     avocado-front.png    milk-front.png       （其余角度同理）
 ```
-
-转好的 3D 模型也放这里，用 GLB 格式，例如 `pineapple.glb`。
