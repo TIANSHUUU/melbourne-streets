@@ -45,7 +45,7 @@ python3 -m http.server 8000
 改形状：编辑 `tools/toons.py`，然后重新生成：
 
 ```bash
-pip install numpy scikit-image fast-simplification trimesh embreex
+pip install numpy scipy scikit-image fast-simplification trimesh embreex
 python3 tools/toons.py
 ```
 

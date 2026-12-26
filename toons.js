@@ -1,6 +1,6 @@
 // toons.js：载入 toons.json 的卡通角色，加搪胶质感和弹性动作
 'use strict';
-const TMAT = ['body', 'body2', 'mark', 'limb', 'shoe', 'shoe2', 'lace', 'sole', 'tread', 'sock', 'leaf', 'leaf2', 'dark', 'white', 'lens', 'gloss', 'blush', 'tongue', 'extra', 'extra2', 'wire'];
+const TMAT = ['body', 'body2', 'mark', 'limb', 'shoe', 'shoe2', 'lace', 'sole', 'tread', 'sock', 'leaf', 'leaf2', 'dark', 'white', 'lens', 'gloss', 'blush', 'tongue', 'extra', 'extra2', 'wire', 'pit', 'stem', 'cap', 'eye'];
 const TPAR = [-1, 0, 1, 1, 1, 3, 4, 5, 6, 0, 0, 9, 10, 11, 12, 1];
 class Toons {
   constructor(list) {
@@ -8,7 +8,7 @@ class Toons {
     this.kinds = {};
     for (const m of list) {
       const p = raw(m.pos, Int16Array), pos = new Float32Array(p.length); for (let i = 0; i < p.length; i++) pos[i] = p[i] / 16000;
-      this.kinds[m.name] = { n: m.n, joints: m.joints, colors: m.colors, base: m.base, mat: raw(m.mat, Uint8Array), ao: raw(m.ao, Uint8Array), tone: raw(m.tone, Uint8Array),
+      this.kinds[m.name] = { n: m.n, joints: m.joints, colors: m.colors, base: m.base, spread: m.spread, mat: raw(m.mat, Uint8Array), ao: raw(m.ao, Uint8Array), tone: raw(m.tone, Uint8Array),
         attrs: { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(raw(m.nor, Int8Array), 3, true), aGloss: new THREE.BufferAttribute(raw(m.gloss, Uint8Array), 1, true), skinIndex: new THREE.BufferAttribute(raw(m.si, Uint8Array), 4), skinWeight: new THREE.BufferAttribute(raw(m.sw, Uint8Array), 4, true) },
         index: new THREE.BufferAttribute(raw(m.idx, Uint16Array), 1) };
     }
@@ -31,7 +31,7 @@ class Toons {
     const mesh = new THREE.SkinnedMesh(g, this.material), root = new THREE.Group(), body = new THREE.Group();
     mesh.add(bones[0]); mesh.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones); mesh.bind(sk); mesh.frustumCulled = false; mesh.castShadow = true;
     body.add(mesh); body.scale.setScalar(scale); root.add(body);
-    const [hip, trunk, crown] = bones, R = i => [bones[i], bones[i + 1]], ua = R(3), fa = R(5), hd = R(7), th = R(9), kn = R(11), ft = R(13), eye = bones[15], hy = J[0][1], UA = J[5][1] - J[3][1], FA = J[7][1] - J[5][1];
+    const [hip, trunk, crown] = bones, R = i => [bones[i], bones[i + 1]], ua = R(3), fa = R(5), hd = R(7), th = R(9), kn = R(11), ft = R(13), eye = bones[15], hy = J[0][1], SP = K.spread || 0, UA = J[5][1] - J[3][1], FA = J[7][1] - J[5][1];
     return { root, body, mesh, bones, scale, ph: Math.random() * 6, t: Math.random() * 20, hold: false, sip: 0, sit: 0, gaze: 0, work: 0, turn: 0,
       pose(v, dt) {
         this.t += dt; const t = this.t, w = Math.min(1, v / 1.1), run = Math.max(0, Math.min(1, (v - 1.6) / 2.4)), A = (.38 + .34 * run) * w;
@@ -42,17 +42,17 @@ class Toons {
         const b = t % 3.7; eye.scale.y = b < .13 ? .12 : 1;
         if (this.sit) {
           hip.position.y = this.sit / scale + hy - K.base - .02; hip.rotation.set(0, 0, 0);
-          for (const i of [0, 1]) { const g = i ? 1 : -1, k = Math.sin(t * 2.3 + i * Math.PI) * .22; th[i].rotation.set(-1.42, 0, g * .14); kn[i].rotation.set(1.12 + k, 0, 0); ft[i].rotation.set(.18 - k * .4, 0, 0); ua[i].rotation.set(-.38, 0, g * .22); fa[i].rotation.set(-.62, 0, -g * .5); }
+          for (const i of [0, 1]) { const g = i ? 1 : -1, k = Math.sin(t * 2.3 + i * Math.PI) * .22; th[i].rotation.set(-1.42, 0, g * .14); kn[i].rotation.set(1.12 + k, 0, 0); ft[i].rotation.set(.18 - k * .4, 0, 0); ua[i].rotation.set(-.38, 0, g * (.22 + SP)); fa[i].rotation.set(-.62, 0, -g * .5); }
         } else {
           hip.position.y = hy - .012 * w + (.03 + .055 * run) * hop * w; hip.rotation.set(0, .1 * c * w, 0);
           for (const i of [0, 1]) {
             const g = i ? 1 : -1, q = ph + i * Math.PI, f = Math.cos(q), lift = Math.max(0, -Math.sin(q)), r = -A * f - .28 * lift * w, k = (.1 + (1.05 + .5 * run) * lift) * w;
             th[i].rotation.set(r, 0, g * .02); kn[i].rotation.set(k, 0, 0); ft[i].rotation.set(Math.max(-.5, Math.min(.7, lift > .05 ? .3 * lift * w : -(r + k) - .3 * Math.max(0, f) ** 3 * w)), 0, 0);
-            const a = -A * 1.05 * f; ua[i].rotation.set(-a * 1.1 + .1 * run, 0, g * (.2 + .1 * w) + g * (1 - w) * .03 * br); fa[i].rotation.set(-.22 - .45 * w - 1.05 * run, 0, -g * (.1 + .35 * run)); hd[i].rotation.set(0, 0, 0);
+            const a = -A * 1.05 * f; ua[i].rotation.set(-a * 1.1 + .1 * run, 0, g * (.2 + .1 * w + SP) + g * (1 - w) * .03 * br); fa[i].rotation.set(-.22 - .45 * w - 1.05 * run, 0, -g * (.1 + .35 * run)); hd[i].rotation.set(0, 0, 0);
           }
         }
         if (this.work) for (const i of [0, 1]) { const g = i ? 1 : -1; ua[i].rotation.set(-.85 + Math.sin(t * 9 + i * 2) * .16, 0, g * .05); fa[i].rotation.set(-.7 + Math.cos(t * 9 + i) * .16, 0, -g * .35); }
-        if (this.hold) { const k = this.sip; const L = (a, b) => a + (b - a) * k; ua[0].rotation.set(L(-1.32, -1.42), 0, L(-.14, .1)); fa[0].rotation.set(L(-.09, -.26), 0, L(.21, .45)); fa[0].position.y = UA * L(1.35, 1.9); hd[0].position.y = FA * L(1.35, 1.9); hd[0].rotation.set(0, 0, 0); this.cup.rotation.x = 1.56 - k * .25; trunk.rotation.x -= k * .1; }
+        if (this.hold) { const k = this.sip; const L = (a, b) => a + (b - a) * k; ua[0].rotation.set(L(-1.32, -1.42), 0, L(-.14, .1) - SP * .8); fa[0].rotation.set(L(-.09, -.26), 0, L(.21, .45)); fa[0].position.y = UA * L(1.35, 1.9); hd[0].position.y = FA * L(1.35, 1.9); hd[0].rotation.set(0, 0, 0); this.cup.rotation.x = 1.56 - k * .25; trunk.rotation.x -= k * .1; }
       },
       give(cup) { cup.position.set(.072, -.07, -.10); cup.rotation.x = 1.56; cup.scale.setScalar(1.55); hd[0].add(cup); this.hold = true; this.cup = cup; }
     };

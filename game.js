@@ -33,7 +33,7 @@ async function start() {
   // 角色：菠萝是主角；其余从 toons.json 里挑，第二个参数可以改颜色
   const me = person('pineapple');
   const barista = person('barista'); barista.root.position.set(3.4, .46, 10.85); barista.root.rotation.y = Math.PI;
-  const OAT = { body: '#f3e3c4', limb: '#f3e3c4', extra: '#b98246', extra2: '#6d8f4e', shoe: '#6d8f4e', shoe2: '#b98246', lace: '#fff' }, PINK = { extra: '#ef7f9b', extra2: '#8fc7e8', shoe: '#8fc7e8', shoe2: '#ef7f9b', lace: '#fff' };
+  const OAT = { body: '#f3e3c4', limb: '#f3e3c4', extra: '#a8703a', cap: '#567a3a', shoe: '#6d8f4e', shoe2: '#b98246', lace: '#fff' }, PINK = { extra: '#e8688a', cap: '#5fb0dc', shoe: '#8fc7e8', shoe2: '#ef7f9b', lace: '#fff' };
   const seat = (kind, c, s, x, y, z, ry, h) => { const p = person(kind, c, s); p.root.position.set(x, y, z); p.root.rotation.y = ry; p.sit = h; return p; };
   const sitters = [seat('milk', OAT, 1.1, -1.92, .16, 10.5, Math.PI / 2, .48), seat('avocado', {}, 1.1, 5.3, .16, 7.15, Math.PI, .64), seat('bean', {}, 1.12, 4.3, PAVE, 4.95, Math.PI, .32), seat('milk', {}, 1.12, -13.6, PAVE, -22.9, 2.6, .32)];
   giveCup(sitters[2]); giveCup(sitters[3]);

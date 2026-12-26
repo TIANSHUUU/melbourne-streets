@@ -9,7 +9,7 @@
 - **时间**：默认早上 7:30，可以从清晨调到夜晚。太阳按南半球走：东升，正午在北，西落。
 - **角色**：全部卡通，不做写实人物。试过写实版，有恐怖谷感，已放弃。
 - **主角**：戴墨镜、穿橙绿跑鞋的菠萝，来自作者的头像。按 `art/pineapple-*.png` 四个角度的设定图量尺寸建模。
-- **其他角色**：咖啡豆（咖啡师和路人）、牛油果、牛奶盒。身体还是第一版的临时造型，等设定图。
+- **其他角色**：咖啡豆（咖啡师和路人）、牛油果、牛奶盒，都按 `art/` 里四个角度的设定图量尺寸建模。路人靠换配色区分。
 - **画风**：搪胶公仔质感，圆润、纯色、柔和高光，不描边。
 - **技术**：网页 3D，不用 Blender。要能在 2019 年的 Intel 笔记本上流畅运行。
 
@@ -35,8 +35,7 @@
 
 ## 下一步
 
-1. 重做咖啡豆、牛油果、牛奶盒，流程跟菠萝一样：先画四个角度的设定图，再按图建模。prompt 见 [character-prompts.md](character-prompts.md)。
-2. 用实地照片校正 Dukes 门面和店内。
-3. 细化车、植物、橱窗，让街景跟角色的卡通画风更统一。
-4. 第二站：Little Bourke Street 的 Patricia。
-5. 之后的候选：Exhibition Street 的 Vacation、Queen Victoria Market 的 Market Lane。
+1. 用实地照片校正 Dukes 门面和店内。
+2. 细化车、植物、橱窗，让街景跟角色的卡通画风更统一。
+3. 第二站：Little Bourke Street 的 Patricia。
+4. 之后的候选：Exhibition Street 的 Vacation、Queen Victoria Market 的 Market Lane。
