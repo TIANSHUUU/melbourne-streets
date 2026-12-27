@@ -6,15 +6,23 @@ let seed = 11;
 const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const r = seed / 2147483647; return b === undefined ? r * a : a + r * (b - a); };
 const pick = a => a[Math.floor(rnd(a.length))];
 
+// 把 { x, y, z, rx, ry, rz, sx, sy, sz } 变成位置矩阵
+const place = o => new THREE.Matrix4().compose(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')), new THREE.Vector3(o.sx || 1, o.sy || 1, o.sz || 1));
+// 重算法线：夹角余弦大于 min 的相邻面抹成圆滑的，其余保留棱
+const crease = (g, min) => {
+  g.computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal, F = N.array.slice(), at = new Map(), key = i => [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 2000)).join();
+  for (let i = 0; i < P.count; i++) { const k = key(i); at.has(k) ? at.get(k).push(i) : at.set(k, [i]); }
+  for (const list of at.values()) for (const i of list) { let x = 0, y = 0, z = 0; for (const j of list) if (F[i * 3] * F[j * 3] + F[i * 3 + 1] * F[j * 3 + 1] + F[i * 3 + 2] * F[j * 3 + 2] > min) { x += F[j * 3]; y += F[j * 3 + 1]; z += F[j * 3 + 2]; } const l = Math.hypot(x, y, z) || 1; N.setXYZ(i, x / l, y / l, z / l); }
+};
 // Kit 把许多小几何体合并成一个网格，减少绘制次数
 class Kit {
-  constructor(shade) { this.p = []; this.n = []; this.c = []; this.shade = shade; }
+  constructor(shade) { this.p = []; this.n = []; this.c = []; this.shade = shade; this.base = null; }
+  // f 里加的东西都相对 o 这个位置和朝向
+  within(o, f) { const old = this.base, m = place(o); this.base = old ? old.clone().multiply(m) : m; f(); this.base = old; }
   add(g, color, o = {}) {
     if (g.index) g = g.toNonIndexed();
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')),
-      new THREE.Vector3(o.sx || 1, o.sy || 1, o.sz || 1));
-    g.applyMatrix4(m); g.computeVertexNormals();
+    const m = place(o); g.applyMatrix4(this.base ? m.premultiply(this.base) : m);
+    if (!o.soft) g.computeVertexNormals(); else if (o.soft < 1) crease(g, o.soft);      // soft：1 用形状自带的圆滑法线，小于 1 只抹平夹角小的棱
     const P = g.attributes.position.array, N = g.attributes.normal.array, col = new THREE.Color(color);
     const j = this.shade ? 1 + (rnd() - .5) * .07 : 1;
     for (let i = 0; i < P.length; i += 3) {
@@ -28,6 +36,12 @@ class Kit {
   box(x, y, z, w, h, d, color, o = {}) { return this.add(new THREE.BoxGeometry(w, h, d), color, { x, y: y + h / 2, z, ...o }); }
   cyl(x, y, z, r1, r2, h, color, seg = 8, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r2, h, seg), color, { x, y: y + h / 2, z, ...o }); }
   ball(x, y, z, r, color, o = {}) { return this.add(new THREE.IcosahedronGeometry(r, o.d ?? 1), color, { x, y, z, ...o }); }
+  // 按 x 方向每 step 米切成几块，镜头外的那块不画
+  split(step) {
+    const out = new Map();
+    for (let i = 0; i < this.p.length; i += 9) { const k = Math.floor((this.p[i] + this.p[i + 3] + this.p[i + 6]) / 3 / step); let q = out.get(k); if (!q) out.set(k, q = new Kit(false)); for (const a of ['p', 'n', 'c']) for (let j = 0; j < 9; j++) q[a].push(this[a][i + j]); }
+    return [...out.values()];
+  }
   mesh(mat) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -38,7 +52,7 @@ class Kit {
 }
 
 // 发光的窗和灯：同时存白天和夜里两套颜色，由 uLit 混合
-const DAY = { '#ffcb86': '#dcc39a', '#51476a': '#7c8c95', '#f3b36c': '#cdae80', '#7a628e': '#a9c6d2', '#4d4a70': '#8299a8' }, PANE = ['#a9c8d8', '#bfd6de', '#93b6c8', '#d6e3e4', '#b3c9d0'];
+const DAY = { '#d8483f': '#bb473f', '#ffd79c': '#e8d5b2', '#ffcb86': '#dcc39a', '#51476a': '#7c8c95', '#f3b36c': '#cdae80', '#7a628e': '#a9c6d2', '#4d4a70': '#8299a8' }, PANE = ['#a9c8d8', '#bfd6de', '#93b6c8', '#d6e3e4', '#b3c9d0'];
 let paneN = 0;
 class Glow extends Kit {
   constructor() { super(false); this.d = []; }
@@ -62,7 +76,7 @@ function makeStage(scene) {
   const lam = new THREE.MeshLambertMaterial({ vertexColors: true });
   const basic = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), uLit = { value: 1 };
   basic.onBeforeCompile = s => { s.uniforms.uLit = uLit; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dayColor;uniform float uLit;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor=mix(dayColor,color,uLit);'); };
-  const W = new Kit(true), I = new Kit(false), L = new Glow();   // 室外、室内、发光
+  const W = new Kit(true), I = new Kit(false), L = new Glow(), T = new Kit(false);   // 室外、室内、发光、搪胶街具
   const walls = [];      // 角色碰撞 {x0,x1,z0,z1}
   const solids = [];     // 镜头遮挡 {x0,x1,y0,y1,z0,z1}
   const solid = (x0, x1, z0, z1, y0 = 0, y1 = 30) => { if (y0 < 1.5) walls.push({ x0, x1, z0, z1 }); solids.push({ x0, x1, y0, y1, z0, z1 }); };
@@ -110,17 +124,20 @@ function makeStage(scene) {
       if (!far) W.box(x, y, at(.21), .07, hh, .06, trim).box(x, y + hh * .55, at(.21), ww, .06, .06, trim);
     }
     if (far) return;
-    for (let c = 0; c < cols + 1; c++) W.box(Math.min(x1 - .25, Math.max(x0 + .25, x0 + cw * c)), 0, at(.1), .5, g, .3, trim);
     const n = shop ? shop.length : 1, sw = w / n;
+    for (let i = 0; i <= n; i++) W.box(Math.min(x1 - .25, Math.max(x0 + .25, x0 + sw * i)), 0, at(.1), .5, g, .3, trim);
     for (let i = 0; i < n; i++) {
       const x = x0 + sw * (i + .5), pw = sw - 1.5, lit = shop && shop[i];
-      L.box(x, .75, at(.03), pw, 2.35, .1, lit ? '#ffcb86' : '#51476a');
+      if (lit) {
+        shopfront(x, pw, s, lit, trim, awn, at);
+        // 窗台和货品凸出墙面：镜头不能进去，人离得再远一点，背对橱窗时镜头才有地方放；雨棚只挡镜头
+        const front = (out, y0, y1) => solid(x - sw / 2, x + sw / 2, s > 0 ? FZ - out : -FZ, s > 0 ? FZ : -FZ + out, y0, y1);
+        front(.45, 0, 3.4); if (awn) front(1.25, 2.35, 3.45); block(x, s * (FZ - .31), sw, .62);
+        sign(lit, x, 3.68, at(.31), Math.min(pw, 4), .62, s > 0 ? Math.PI : 0, null, '#fff0d8', '700 120px Georgia,serif'); continue;
+      }
+      L.box(x, .75, at(.03), pw, 2.35, .1, '#51476a');
       W.box(x, 0, at(.08), pw, .75, .24, trim).box(x, 3.1, at(.12), pw + .2, .16, .3, trim);
       for (let k = 1; k < 4; k++) W.box(x - pw / 2 + pw * k / 4, .75, at(.12), .08, 2.35, .1, trim);
-      if (!lit) continue;
-      for (let k = 0; k < 6; k++) W.box(x - pw / 2 + pw * (k + .5) / 6, .78, at(.1), rnd(.2, .42), rnd(.25, 1), .08, pick(['#8e4b3c', '#2f6c62', '#d9a15a', '#5d4a7d', '#c86a55']));
-      sign(lit, x, 3.62, at(.31), Math.min(pw, 4), .62, s > 0 ? Math.PI : 0, null, '#fff0d8', '700 120px Georgia,serif');
-      if (awn) for (let k = 0; k < 8; k++) W.box(x - pw / 2 + pw * (k + .5) / 8, 2.98, at(.72), pw / 8, .06, 1.3, k % 2 ? '#f6e3c8' : awn, { rx: s * .32 });
     }
   }
   /* ---------- 街具 ---------- */
@@ -131,12 +148,6 @@ function makeStage(scene) {
     for (const [a, b] of [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]]) { const [X, Z] = at(a, b); W.box(X, y, Z, .05, .32, .05, col, { ry }); }
     W.box(kx, y + .02, kz, .3, .02, .3, col, { ry }); block(kx, kz, .38, .38);
   };
-  const plant = (px, pz, r = .26, kind = 0) => {
-    W.cyl(px, PAVE, pz, r * 1.1, r * .8, .5, pick(['#b56a4c', '#5d4a5e', '#d8b48a']), 9);
-    if (kind) { W.cyl(px, .6, pz, .035, .05, 1.1, '#7a5a48', 6); for (let k = 0; k < 5; k++) W.ball(px + rnd(-.3, .3), 1.85 + rnd(-.25, .35), pz + rnd(-.25, .25), rnd(.26, .42), pick(['#7f9a72', '#6b8a69', '#94a97d']), { d: 0, ry: rnd(3) }); }
-    else for (let k = 0; k < 6; k++) W.add(new THREE.ConeGeometry(.09, rnd(.5, .85), 4), pick(['#4f7f5c', '#6b9465', '#3f6d58']), { x: px + rnd(-.14, .14), y: .9, z: pz + rnd(-.14, .14), rx: rnd(-.5, .5), rz: rnd(-.5, .5) });
-    block(px, pz, r * 2, r * 2);
-  };
   // 自行车
   const bike = (bx, bz, col, ry) => {
     const k = new Kit(false), T = (px) => k.add(new THREE.TorusGeometry(.33, .025, 5, 16), '#2b2430', { x: px, y: .35 });
@@ -144,15 +155,7 @@ function makeStage(scene) {
     bar([-.52, .35, 0], [-.18, .78, 0]); bar([-.52, .35, 0], [-.05, .33, 0]); bar([-.05, .33, 0], [-.2, .9, 0]); bar([-.05, .33, 0], [.38, .78, 0]); bar([-.18, .78, 0], [.38, .82, 0]); bar([.52, .35, 0], [.36, .98, 0]); bar([.36, .98, -.24], [.36, .98, .24], .018, '#2b2430');
     k.box(-.2, .9, 0, .26, .06, .12, '#6b4334'); const m = k.mesh(lam); m.position.set(bx, PAVE, bz); m.rotation.set(0, ry, 0); m.rotation.z = 0; scene.add(m); m.castShadow = true;
   };
-  // 停着的车
-  const car = (vx, vz, col, van) => {
-    const l = van ? 4.6 : 3.9, k = van ? 1.3 : .72;
-    W.box(vx, .3, vz, l, .62, 1.7, col).box(vx + (van ? .35 : .1), .92, vz, van ? 3.8 : 2.2, k, 1.55, col);
-    const gl = '#4d4a70'; L.box(vx + (van ? -.6 : .1), van ? 1.3 : 1, vz, van ? 1.5 : 1.95, .5, 1.6, gl); L.box(vx + (van ? -1.5 : -.95), van ? 1.25 : 1, vz, .16, .55, 1.4, gl);
-    for (const a of [-1, 1]) for (const b of [-1, 1]) W.cyl(vx + a * l * .31, .1, vz + b * .78, .32, .32, .2, '#251d2b', 12, { rx: Math.PI / 2, y: .32 });
-    for (const b of [-1, 1]) { L.box(vx - l / 2, .55, vz + b * .6, .06, .16, .3, '#ffe9bd'); L.box(vx + l / 2, .55, vz + b * .62, .06, .16, .24, '#d8483f'); }
-    block(vx, vz, l + .1, 1.8);
-  };
+  const { car, plant, tree, shop: shopfront } = makeProps({ T, L, block });      // 见 props.js
   /* ---------- 壁画 ---------- */
   const mural = (seedv, bg, cols, draw) => canvasTex(1024, 384, (g, w, h) => {
     seed = seedv; g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -167,6 +170,14 @@ function makeStage(scene) {
   /* ---------- 合并、光晕、灯光、天空 ---------- */
   const mw = W.mesh(lam), mi = I.mesh(lam), ml = L.mesh(basic);
   mw.castShadow = mw.receiveShadow = true; mi.receiveShadow = true; scene.add(mw, mi, ml);
+  // 搪胶材质：看起来和 toons.js 里的角色一样，但高光只按太阳方向算一次（Phong 会给每盏灯各算一次，贴近橱窗时明显更费）
+  const toy = new THREE.MeshLambertMaterial({ vertexColors: true, toneMapped: false });
+  toy.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `vec3 eye=normalize(vViewPosition),shine=reflectedLight.directDiffuse*PI/max(diffuseColor.rgb,vec3(.02));
+    outgoingLight+=shine*.13*pow(max(dot(normal,normalize(directionalLights[0].direction+eye)),0.),30.)+diffuseColor.rgb*ambientLightColor*pow(1.-clamp(dot(normal,eye),0.,1.),3.5)*.12;
+    float mx=max(max(outgoingLight.r,outgoingLight.g),max(outgoingLight.b,1e-4));outgoingLight*=(1.-exp(-mx*2.3))/mx;
+    #include <opaque_fragment>`); };
+  // 先画角色和街具，再画楼，最后画天空：被挡住的墙和天空就不用算
+  for (const k of T.split(24)) { const m = k.mesh(toy); m.castShadow = m.receiveShadow = true; m.renderOrder = -1; scene.add(m); }
   const glows = [], glowT = canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,205,130,1)'); r.addColorStop(.25, 'rgba(255,180,100,.42)'); r.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
   for (const size of [.55, .7, .9, 1, 2.4]) {
     const v = bulbs.filter(b => b[3] === size).flatMap(b => b.slice(0, 3)); if (!v.length) continue;
@@ -191,7 +202,7 @@ function makeStage(scene) {
       gl_FragColor=vec4(k+a*g*(pow(max(dot(n,normalize(s)),0.),40.)*.4+smoothstep(.9994,.9998,dot(n,normalize(s)))),1.);
       #include <colorspace_fragment>
       }` }));
-  sky.renderOrder = -1; scene.add(sky);
+  sky.renderOrder = 1; scene.add(sky);
   scene.fog = new THREE.Fog('#d18f8c', 32, 190);
   // 远处天际线与云
   const far = new Kit(false), cloud = new Kit(false); seed = 23;
@@ -236,7 +247,7 @@ function makeStage(scene) {
   for (let k = 0; k < 9; k++) tl.box(0, 1.6, -6.2 + k * 1.55, 2.56, .95, 1.2, '#ffe0a0'); for (const s of [-1, 1]) tl.box(0, 1.6, s * 7.5, 1.9, 1, .06, '#ffe9bd');
   const tram = new THREE.Group(); tram.add(tk.mesh(lam), tl.mesh(basic)); tram.position.set(o.tramX, 0, -70); scene.add(tram);
 
-  return { walls, solids, tram, lam, basic, glowT, Kit, setTime };
+  return { walls, solids, tram, sun, lam, basic, glowT, Kit, setTime };
   }
-  return { scene, lam, basic, W, I, L, walls, solids, bulbs, glass, litC, dimC, solid, block, flat, sign, speck, road, paving, cobble, facade, crate, plant, bike, car, mural, leaf, hang, finish };
+  return { scene, lam, basic, W, I, L, T, walls, solids, bulbs, glass, litC, dimC, solid, block, flat, sign, speck, road, paving, cobble, facade, crate, plant, tree, bike, car, mural, leaf, hang, finish };
 }

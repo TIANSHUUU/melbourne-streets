@@ -41,7 +41,7 @@ window.STOP = {
       src: [[bi('维州遗产数据库', 'Victorian Heritage Database'), 'https://vhd.heritagecouncil.vic.gov.au/places/829'], ['eMelbourne', 'https://www.emelbourne.net.au/biogs/EM00845b.htm']] }],
 
   build(S) {
-  const { scene, lam, W, I, L, bulbs, glass, litC, dimC, solid, block, flat, sign, road, paving, facade, crate, plant, car } = S, H = Math.PI / 2;
+  const { scene, lam, W, I, L, bulbs, glass, litC, dimC, solid, block, flat, sign, road, paving, facade, crate, plant, tree, car } = S, H = Math.PI / 2;
 
   /* ---------- 地面 ---------- */
   const roadT = road();
@@ -198,8 +198,7 @@ window.STOP = {
   const O = '#ff7a3c', Y = '#e6b94a'; crate(.62, 23.1, O, PAVE, .08); crate(.62, 21.7, Y, PAVE, -.1); crate(.62, 19.5, O, PAVE, .12); crate(1.55, 23.6, O, PAVE, .3); crate(1.75, 20.6, Y, PAVE, -.35); crate(.55, 18.4, O, PAVE, .02); W.box(.62, .46, 23.1, .5, .04, .5, '#a87546'); W.cyl(.56, .5, 23.05, .05, .04, .09, '#e9e3d8', 8);
   W.cyl(.3, 0, 24.5, .04, .04, 2.65, '#8f959b', 8); const mir = new Kit(false); mir.cyl(0, -.04, 0, .43, .43, .08, '#e8962e', 20, { rx: H }).add(new THREE.SphereGeometry(.7, 16, 5, 0, 6.2832, 0, .58), '#c4d6de', { y: 0, z: -.53, rx: H }); const mm = mir.mesh(lam); mm.position.set(.36, 2.75, 24.56); mm.rotation.y = .75; scene.add(mm);
   for (const z of [8.2, 10.6, 13]) { W.cyl(1.05, PAVE, z, .13, .17, .22, '#2f5a45', 10).cyl(1.05, .36, z, .085, .11, .62, '#2f5a45', 10).cyl(1.05, .92, z, .13, .1, .07, '#2f5a45', 10).ball(1.05, 1.05, z, .1, '#2f5a45'); block(1.05, z, .3, .3); }
-  const tree = (X, z, h, r, n) => { W.cyl(X, PAVE, z, .09, .14, h, '#6f5b4b', 7); for (const a of [-.35, .3]) W.cyl(X + a * .8, h - .5, z + a, .05, .07, 1.9, '#6f5b4b', 5, { rz: -a * .9, rx: a * .7 }); for (let k = 0; k < n; k++) { const t = k / n, a = k * 2.4, q = r * Math.sin(Math.PI * (.18 + .74 * t)); W.ball(X + Math.cos(a) * q * .7, h + .6 + t * r * 2.3, z + Math.sin(a) * q * .7, rnd(.5, .85), pick(['#6d9a4c', '#87b25c', '#54803f', '#9cc46a']), { sy: .8, ry: rnd(3) }); } block(X, z, .35, .35); };
-  tree(1.35, 11.8, 3.3, 1.35, 15); tree(-9, 4.1, 3.4, 1.3, 13); tree(-24, 4.1, 3.4, 1.3, 13); tree(26, 4.1, 3.4, 1.3, 13);
+  tree(1.35, 11.8, 3.3, 1.35); tree(-9, 4.1, 3.4, 1.3); tree(-24, 4.1, 3.4, 1.3); tree(26, 4.1, 3.4, 1.3);
   W.cyl(.9, PAVE, 6.6, .035, .035, 2.9, '#a7abb0', 7); sign(['END', 'SHARED', 'ZONE'], .9, 2.55, 6.65, .55, .72, 0, '#f7f4ec', '#1d1d22', '700 260px Arial,sans-serif', false); block(.9, 6.6, .15, .15);
   sign(['LITTLE', 'WILLIAM ST'], .08, 3.3, 6.5, 1.2, .5, H, '#23486a', '#ffffff', '700 180px Arial,sans-serif', false); sign('LITTLE BOURKE ST', -1.3, 3.3, FZ - .12, 1.7, .32, Math.PI, '#23486a', '#ffffff', '700 120px Arial,sans-serif', false);
   W.box(.5, 6.15, 22.7, 1, .05, .05, '#6f757b').box(1.1, 6.1, 22.7, .5, .1, .24, '#a7abb0'); L.box(1.1, 6.06, 22.7, .34, .05, .18, '#ffe9b8'); bulbs.push([1.1, 6, 22.7, .9]);

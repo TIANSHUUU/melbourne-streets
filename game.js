@@ -18,7 +18,7 @@ async function start() {
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { setGo(bi('这个浏览器打不开 3D 画面', 'This browser cannot show 3D')); return; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .08, 700);
   const world = P.build(makeStage(scene)), { Kit, lam, glowT } = world;
 
@@ -196,28 +196,30 @@ async function start() {
   }
 
   /* ---------- 画面循环，按帧率自动调清晰度 ---------- */
-  // 省电：每秒 30 帧、清晰度略低。没开省电时，站着不动 3 秒也会自动降到 30 帧
+  // 清晰度上限 1.2 倍，再高显卡明显更累。省电：每秒 30 帧。没开省电时，站着不动 3 秒也会自动降到 30 帧
   const ecoB = $('eco'); let eco = false; try { eco = localStorage.getItem('eco') === '1'; } catch (e) {}
-  const top = () => Math.min(devicePixelRatio || 1, eco ? 1.2 : 1.5), slow = () => eco || !st.on || (!keys.size && !drags.size && st.v < .05 && glide === null && !st.flow && st.t - st.input > 3);
+  const top = () => Math.min(devicePixelRatio || 1, 1.2), slow = () => eco || !st.on || (!keys.size && !drags.size && st.v < .05 && glide === null && !st.flow && st.t - st.input > 3);
   const ecoText = () => { ecoB.textContent = eco ? tx('省电 开', 'Eco on') : tx('省电 关', 'Eco off'); ecoB.setAttribute('aria-pressed', eco); };
   ecoB.onclick = () => { eco = !eco; try { localStorage.setItem('eco', eco ? '1' : '0'); } catch (e) {} ecoText(); ratio = top(); size(); cv.focus(); }; ecoText();
   let ratio = top(), W0 = 0, H0 = 0;
   const size = () => { const w = innerWidth, h = innerHeight; W0 = w; H0 = h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 68 : 55;
     if (!st.on && w > 900) cam.setViewOffset(w, h, -w * .17, 0, w, h); else if (!st.on && w <= 600) cam.setViewOffset(w, h, 0, h * .24, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   addEventListener('resize', size); size(); setHour(st.hour); go.addEventListener('click', size);
-  step(.016); renderer.render(scene, cam);
+  let live = true; const shadows = makeShadows(renderer, scene, world.sun, people), reshade = () => { if (shadowOld) { shadows.street(); shadowOld = false; } if (live) shadows.people(); };
+  step(.016); reshade(); renderer.render(scene, cam);
   go.disabled = false; setGo(bi('开始散步', 'Start walking'));
   addEventListener('langchange', () => { setHour(st.hour); ecoText(); route(); if (noteNow) drawNote(); if (cardNow) drawCard(); if (st.on) cv.focus(); });
   const lod = () => { for (const p of people) p.lod(p.root.position.distanceTo(cam.position)); };
-  let tick = 0, live = true;                                         // 人影每两帧更新一次；机器吃力时关掉
-  const shade = () => { if (live ? ++tick % 2 : shadowOld && ++tick % 6 === 0) { renderer.shadowMap.needsUpdate = true; shadowOld = false; } };
-  const setLive = v => { live = v; scene.traverse(o => { if (o.isSkinnedMesh && o.material === toons.material) o.castShadow = v; }); renderer.shadowMap.needsUpdate = true; };
-  const dbg = { st, step, setHour, me, THREE, cam, scene, renderer, world, size, lod, people, draw() { lod(); renderer.render(scene, cam); }, stop: false }; window.lane = dbg;
+  let tick = 0;                                                      // 人影每两帧更新一次，机器吃力时关掉；楼影只在时间变化时更新
+  const shade = () => { if (++tick % (live ? 2 : 6) === 0) reshade(); };
+  const stopLive = () => { live = false; shadows.wipe(); };
+  cv.addEventListener('webglcontextrestored', () => { shadowOld = true; });   // 显卡重置后影子图是空的，要重画
+  const dbg = { st, step, setHour, me, THREE, cam, scene, renderer, world, size, lod, people, shadows, draw() { lod(); reshade(); renderer.render(scene, cam); }, stop: false }; window.lane = dbg;
   let last = performance.now(), acc = 0, n = 0, was = false;
   renderer.setAnimationLoop(now => {
     if (dbg.stop) return; const half = slow(); if (half !== was) { was = half; acc = n = 0; } if (half && now - last < 30) return;      // 跳过一半画面
     const raw = now - last, dt = Math.min(.05, raw / 1000), base = half ? 33.4 : 16.7; last = now; step(dt); lod(); shade(); renderer.render(scene, cam);
-    if (raw < 200) { acc += raw; if (++n === 50) { const ms = acc / n, max = top(); let r = ratio; if (ms > base + 5.5 && live) setLive(false); else if (ms > base + 8.5) r = Math.max(.6, ratio * .82); else if (ms < base + 1 && ratio < max && st.t > 20) r = Math.min(max, ratio * 1.06); if (Math.abs(r - ratio) > .02 && !(ms < base + 1 && dbg.dropped > st.t - 40)) { if (r < ratio) dbg.dropped = st.t; ratio = r; size(); } acc = n = 0; } }
+    if (raw < 200) { acc += raw; if (++n === 50) { const ms = acc / n, max = top(); let r = ratio; if (ms > base + 5.5 && live) stopLive(); else if (ms > base + 8.5) r = Math.max(.6, ratio * .82); else if (ms < base + 1 && ratio < max && st.t > 20) r = Math.min(max, ratio * 1.06); if (Math.abs(r - ratio) > .02 && !(ms < base + 1 && dbg.dropped > st.t - 40)) { if (r < ratio) dbg.dropped = st.t; ratio = r; size(); } acc = n = 0; } }
   });
 }
 if (window.THREE && window.fetch) requestAnimationFrame(() => setTimeout(start, 30)); else setGo(bi('3D 组件没有载入，请刷新重试', 'The 3D library did not load. Please refresh.'));

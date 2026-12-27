@@ -30,11 +30,11 @@ class Toons {
     const gFar = new THREE.BufferGeometry(); for (const a in g.attributes) gFar.setAttribute(a, g.attributes[a]); gFar.setIndex(K.far);   // 远景版：同一批顶点，面更少
     const J = K.joints, bones = J.map(() => new THREE.Bone()); J.forEach((j, i) => { const q = TPAR[i], o = q < 0 ? [0, 0, 0] : J[q]; bones[i].position.set(j[0] - o[0], j[1] - o[1], j[2] - o[2]); if (q >= 0) bones[q].add(bones[i]); });
     const mesh = new THREE.SkinnedMesh(g, this.material), root = new THREE.Group(), body = new THREE.Group();
-    mesh.add(bones[0]); mesh.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones); mesh.bind(sk); mesh.castShadow = true;
+    mesh.add(bones[0]); mesh.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones); mesh.bind(sk); mesh.renderOrder = -2;      // 角色最先画，挡住的背景就不用算
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .8, 0), 1.15);   // 固定的范围球，镜头外的角色不画
     body.add(mesh); body.scale.setScalar(scale); root.add(body);
     const [hip, trunk, crown] = bones, R = i => [bones[i], bones[i + 1]], ua = R(3), fa = R(5), hd = R(7), th = R(9), kn = R(11), ft = R(13), eye = bones[15], hy = J[0][1], SP = K.spread || 0, UA = J[5][1] - J[3][1], FA = J[7][1] - J[5][1];
-    return { root, body, mesh, bones, scale, ph: Math.random() * 6, t: Math.random() * 20, hold: false, sip: 0, sit: 0, gaze: 0, work: 0, turn: 0,
+    return { root, body, mesh, far: gFar, bones, scale, ph: Math.random() * 6, t: Math.random() * 20, hold: false, sip: 0, sit: 0, gaze: 0, work: 0, turn: 0,
       lod(d) { const far = mesh.geometry === gFar; if (far ? d < 7.5 : d > 8.5) mesh.geometry = far ? g : gFar; },   // 离镜头 8 米左右换远景版，留一米缓冲免得来回跳
       pose(v, dt) {
         this.t += dt; const t = this.t, w = Math.min(1, v / 1.1), run = Math.max(0, Math.min(1, (v - 1.6) / 2.4)), A = (.38 + .34 * run) * w;

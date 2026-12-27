@@ -120,7 +120,7 @@ a{color:var(--green)}
   <section id="info" class="sheet" role="dialog" aria-label="说明" data-en-label="Help" hidden>
     <h2 data-en="Help">说明</h2>
     <p data-en="Walk with WASD or the arrow keys, and hold Shift to go faster. Drag to look around, scroll to zoom. Press E or tap the button to interact. Set the time at top right, or press T.">WASD 或方向键行走，Shift 快走。拖动画面看四周，滚轮调远近。按 E 或点按钮互动。点右上角或按 T 调时间。</p>
-    <p data-en="Eco mode runs at 30 frames a second and slightly lower sharpness, which keeps the fan quieter. It also switches on by itself while you stand still.">省电模式每秒 30 帧，清晰度略低，风扇会安静些。站着不动时会自动省电。</p>
+    <p data-en="Eco mode runs at 30 frames a second, which keeps the fan quieter. It also switches on by itself while you stand still.">省电模式每秒 30 帧，风扇会安静些。站着不动时会自动省电。</p>
     <p id="about"></p>
     <button id="close" data-en="Keep walking">继续走</button>
   </section>
@@ -134,7 +134,7 @@ a{color:var(--green)}
 
 <!-- 每次更新都把 V 加 1，避免浏览器用旧缓存；所有文件都跟着这个版本号 -->
 <script>
-const V = 7, STOPS = ['flinders', 'patricia'];
+const V = 10, STOPS = ['flinders', 'patricia'];
 const query = new URLSearchParams(location.search), stopId = query.get('stop'), byId = id => document.getElementById(id);
 
 /* ---------- 中英切换 ----------
@@ -169,9 +169,9 @@ else {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
   (async () => {
     try {
-      await load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await load('stage.js?v=' + V); await load(`stops/${stopId}.js?v=${V}`);
+      await load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await load('stage.js?v=' + V); await load('props.js?v=' + V); await load(`stops/${stopId}.js?v=${V}`);
       byId('drinks').append(...window.STOP.menu.map(() => document.createElement('button'))); drawText();
-      await load('toons.js?v=' + V); await load('game.js?v=' + V);
+      await load('toons.js?v=' + V); await load('shadows.js?v=' + V); await load('game.js?v=' + V);
     } catch (e) { setGo(bi('有文件没载入，请刷新重试', 'Some files did not load. Please refresh.')); }
   })();
 }
