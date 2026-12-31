@@ -44,7 +44,7 @@ function makeProps(S) {
 
   /* ---------- 车：车头朝 -x ---------- */
   const wheel = (x, z, r = .36) => { const o = { rx: z > 0 ? Math.PI / 2 : -Math.PI / 2, u: 14 }; lathe(x, r, z, [[r * .5, .12], [r * .8, .12], [r, .05], [r, -.05], [r * .8, -.12]].reverse(), tyre, o); lathe(x, r, z, [[r * .52, .1], [r * .36, .155], [0, .165]], cream, o); };
-  const car = (vx, vz, col, van) => T.within({ x: vx, z: vz }, () => L.within({ x: vx, z: vz }, () => {
+  const car = (vx, vz, col, van, east) => T.within({ x: vx, z: vz, ry: east ? Math.PI : 0 }, () => L.within({ x: vx, z: vz, ry: east ? Math.PI : 0 }, () => {
     const l = van ? 4.3 : 3.6, k = l / 2, bw = van ? 1.78 : 1.72, wx = van ? 1.32 : 1.1, low = van ? '#6fa79a' : col, top = van ? col : cream;
     if (van) {
       slab(s => { s.moveTo(-k + .2, .3); s.lineTo(k - .2, .3); s.quadraticCurveTo(k, .3, k, .5); s.lineTo(k, 1.12); s.lineTo(-k, 1.12); s.lineTo(-k, .5); s.quadraticCurveTo(-k, .3, -k + .2, .3); }, bw, .14, low);

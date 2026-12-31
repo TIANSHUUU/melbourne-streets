@@ -2,11 +2,11 @@
 
 ## 目标
 
-做一个覆盖墨尔本 CBD 各区域的线上 citywalk：走进老建筑里的咖啡馆和餐厅，顺便看懂街区历史。目前完成两站：Flinders Lane 的 Dukes、Little William Street 的 Patricia。
+做一个覆盖墨尔本 CBD 各区域的线上 citywalk：走进老建筑里的咖啡馆和餐厅，顺便看懂街区历史。目前完成三站：Flinders Lane 的 Dukes、Little William Street 的 Patricia、Bourke Street 的 Pellegrini's 和 Florentino。
 
 ## 已定的方向
 
-- **时间**：默认早上 7:30，可以从清晨调到夜晚。太阳按南半球走：东升，正午在北，西落。
+- **时间**：默认早上 7:30，可以从清晨调到夜晚。Bourke Street 站从 8:00 开始，因为 Pellegrini's 8 点开门。太阳按南半球走：东升，正午在北，西落。
 - **角色**：全部卡通，不做写实人物。试过写实版，有恐怖谷感，已放弃。
 - **主角**：戴墨镜、穿橙绿跑鞋的菠萝，来自作者的头像。按 `art/pineapple-*.png` 四个角度的设定图量尺寸建模。
 - **其他角色**：咖啡豆（咖啡师和路人）、牛油果、牛奶盒，都按 `art/` 里四个角度的设定图量尺寸建模。路人靠换配色区分。
@@ -30,6 +30,23 @@
 | 旧高等法院的爬藤 | [Victoria Law Foundation](https://www.victorialawfoundation.org.au/news/the-old-high-court-a-colourful-character-at-90) |
 | Law Courts Place 的旧称 | [eMelbourne](https://www.emelbourne.net.au/biogs/EM00845b.htm) |
 
+### Bourke Street 站
+
+| 内容 | 依据 |
+|---|---|
+| Pellegrini's 店内：宽 3.66 米、深约 9.4 米；吧台在 Crossley Street 一侧，前端斜切；固定凳子；西墙窄搁板；尽头镜子墙和挂钟；门在西侧，有一级台阶；转角柱 | [维州公共档案馆刊登的 1954 年施工图](https://prov.vic.gov.au/about-us/our-blog/pellegrinis-original-espresso-bar-building-plan) |
+| 霓虹招牌、红色凳子、镜子墙、棋盘格地面 | [Broadsheet](https://www.broadsheet.com.au/melbourne/cbd/cafes/pellegrinis) |
+| Pellegrini's 的历史 | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/64427)、[Wikipedia](https://en.wikipedia.org/wiki/Pellegrini%27s_Espresso_Bar) |
+| Pellegrini's 早上 8 点开门，周日休息 | [What's On Melbourne](https://whatson.melbourne.vic.gov.au/eat-and-drink/pellegrinis-espresso-bar) |
+| Florentino：1860 年的铺子、1900 年起卖酒、1918 年 Wynn、1928 年改名、楼上壁画 | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/702)、[Wikipedia](https://en.wikipedia.org/wiki/Grossi_Florentino) |
+| 招牌只写 Florentino，不写 Grossi：2026 年 2 月换了经营者 | [Time Out](https://www.timeout.com/melbourne/news/one-of-melbournes-oldest-and-most-esteemed-restaurants-is-entering-a-new-era-022026) |
+| Crossley Street 原名 Romeo Lane，1876 年改名 | [eMelbourne](https://www.emelbourne.net.au/biogs/EM01762b.htm) |
+| Crossley's Building 和 Job Warehouse（2012 年关门） | [维州图书馆博客](https://blogs.slv.vic.gov.au/such-was-life/the-crossley-building-past-present-and-future) |
+| 楼的位置、行道树、电车轨道 | OpenStreetMap |
+| 各楼外观 | Wikimedia Commons 上的照片，只作参考，没有放进仓库 |
+
+- Pellegrini's 换手的年份，档案馆写 1972，Wikipedia 和 Broadsheet 写 1974，所以卡片里不写年份。
+
 ### Dukes 站
 
 
@@ -45,7 +62,8 @@
 
 - 推测：拱的数量（做了三个）、店内布局、家具位置、招牌样式。需要对照实地照片修改。
 - Patricia 站推测：小巷朝向（按照片光线判断，店门朝东）、店内布局、招牌、霓虹灯位置、法院的开间数、从街上能看到圆顶、楼前的理发店（只有[个人回忆](https://danielbowen.com/?p=10831)）、后巷。
-- 虚构：邻近店面和橱窗里的货品（按招牌摆）、街上的车、盆栽和行道树的位置、Flinders Lane 的小巷、两站的壁画。Patricia 对面真实的壁画是别人的作品，所以另画了一幅，只保留深蓝底和粉橙丝带的感觉。街道长度有压缩。
+- Bourke Street 站推测：店内部分颜色、墙上的画、机器和酒瓶的样子、饮料名字；Crossley's Building 现在的用途没查到，画成空铺。店面比图纸宽约四成；街道收窄、缩短，也没有做坡度；镜子是画出来的，不会真的反光。
+- 虚构：邻近店面和橱窗里的货品（按招牌摆）、街上的车、盆栽和行道树的位置、Flinders Lane 的小巷、Dukes 和 Patricia 两站的壁画。Patricia 对面真实的壁画是别人的作品，所以另画了一幅，只保留深蓝底和粉橙丝带的感觉。街道长度有压缩。
 
 ## 性能
 
@@ -60,7 +78,7 @@
 
 1. 用实地照片校正 Dukes 门面和店内。
 2. 用实地照片校正 Patricia 店内。
-3. 按下面的路线做下一站。
+3. 按下面的路线做下一站。Higher Ground 和 Patricia 二店查到仍在营业，但都没找到详细的店内资料，最好先有实地照片；The Tea Rooms 1892 是否还开着没有确认。
 
 ## 路线草案（由西往东）
 
@@ -72,7 +90,7 @@
 | Patricia 老店 | 法律区，已完成。店铺所在楼的年份没查到 | 见上 |
 | The Tea Rooms 1892 | Block Arcade，原 Hopetoun Tea Rooms 的铺面 | [Wikipedia](https://en.wikipedia.org/wiki/Block_Arcade,_Melbourne) |
 | Dukes | Ross House，已完成 | 见上 |
-| Pellegrini's 和 Cafe Florentino | 意式咖啡和意大利餐馆进入墨尔本，同一条街两家 | [Pellegrini's](https://vhd.heritagecouncil.vic.gov.au/places/64427)、[Florentino](https://vhd.heritagecouncil.vic.gov.au/places/702) |
+| Pellegrini's 和 Florentino | 意式咖啡和意大利餐馆进入墨尔本，同一条街两家，已完成 | 见上 |
 | Patricia 二店 | 旧 Black Eagle Hotel 和 Little Lon | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/154900) |
 
 支线候选：Exhibition Street 的 Vacation、Queen Victoria Market 的 Market Lane。

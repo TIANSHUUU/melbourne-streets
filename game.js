@@ -57,7 +57,7 @@ async function start() {
 
   /* ---------- 状态 ---------- */
   const HOME = P.home;
-  const st = { on: false, x: HOME.x, z: HOME.z, face: HOME.face, v: 0, yaw: HOME.yaw, pitch: .14, dist: 4, cur: 4, hour: 7.5, flow: false, step: 0, drink: null, seated: false, brew: 0, t: 0, lastDrag: -9, input: 0, read: new Set() };
+  const st = { on: false, x: HOME.x, z: HOME.z, face: HOME.face, v: 0, yaw: HOME.yaw, pitch: .14, dist: 4, cur: 4, hour: P.hour || 7.5, flow: false, step: 0, drink: null, seated: false, brew: 0, t: 0, lastDrag: -9, input: 0, read: new Set() };
   /* ---------- 时间 ---------- */
   const clock = $('clock'), time = $('time'), hour = $('hour'), flow = $('flow'); let shadowOld = true;
   const setHour = h => { st.hour = Math.max(5.5, Math.min(22, h)); world.setTime(st.hour); shadowOld = true; const m = Math.round(st.hour * 60), s = String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); clock.textContent = tx('时间 ', 'Time ') + s; if (+hour.value !== st.hour) hour.value = st.hour; hour.setAttribute('aria-valuetext', s); time.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', Math.abs(b.dataset.h - st.hour) < .02)); };
@@ -81,7 +81,7 @@ async function start() {
     { ...P.order, label: () => me.cup ? tx('E　换一杯', 'E　Order another') : tx('E　点一杯咖啡', 'E　Order a coffee'), ok: () => !st.brew && !st.seated, run: () => { menu.hidden = false; act.hidden = note.hidden = true; menu.querySelector('button').focus(); } },
     { ...P.seat, label: () => st.seated ? tx('E　站起来', 'E　Stand up') : tx('E　坐下歇会儿', 'E　Sit down'), ok: () => true, run: () => {
       if (st.seated) { st.seated = false; me.sit = 0; [st.x, st.z] = P.seat.out; return; }
-      st.seated = true; me.sit = .32; st.x = P.seat.x; st.z = P.seat.z; st.face = P.seat.face; st.yaw = P.seat.yaw; st.pitch = .16;
+      st.seated = true; me.sit = P.seat.sit ?? .32; st.x = P.seat.x; st.z = P.seat.z; st.face = P.seat.face; st.yaw = P.seat.yaw; st.pitch = .16;
       if (st.step === 2) { st.step = 3; route(); say(bi('这一站走完了', 'This stop is done'), st.read.size < P.sights.length ? bi('街区故事还没读完，可以回街上找找。', 'There are still local stories to find back on the street.') : bi('想去别处，点右上角的“地图”。', 'To go somewhere else, choose Map at top right.'), 9); } else if (st.step < 2) say(bi('还没买咖啡', 'No coffee yet'), bi('先点一杯，坐着喝更好。', 'Order one first. Sitting down is better with a coffee.'), 6);
     } },
     ...P.sights.map(s => ({ x: s.x, z: s.z, r: s.r, label: () => 'E　' + tr(s.label), ok: () => !st.seated && !st.brew, run: () => tell(s) }))];
@@ -154,7 +154,7 @@ async function start() {
       [st.x, st.z] = collide(st.x + dx * st.v * dt, st.z + dz * st.v * dt); st.face = angle(st.face, Math.atan2(dx, dz), Math.min(1, dt * 11));
       if (t - st.lastDrag > .6) { st.yaw -= ix * dt * 1.15; st.pitch += (.14 - st.pitch) * dt * .5; }
     }
-    const gy = groundY(st.x, st.z), R = me.root.position; R.x = st.x; R.z = st.z; R.y += (gy - R.y) * Math.min(1, dt * 14);
+    const gy = st.seated && P.seat.y || groundY(st.x, st.z), R = me.root.position; R.x = st.x; R.z = st.z; R.y += (gy - R.y) * Math.min(1, dt * 14);
     me.root.rotation.y = st.face; me.pose(st.seated ? 0 : st.v, dt);
     me.sip = me.cup && st.v < .1 ? Math.max(0, Math.sin(t * .62)) ** 8 : 0;
     if (me.cup && Math.random() < dt * 2.2) { me.cup.getWorldPosition(T); puff(T.x, T.y + .2, T.z, .07); }
@@ -177,7 +177,7 @@ async function start() {
       else { g.rotation.x = Math.max(0, Math.sin(t * 5 + p.ph * 3)) * (Math.sin(t * .8 + p.ph) > 0 ? .45 : 0); g.rotation.y += Math.sin(t * .6 + p.ph) * dt * .5; }
     }
     for (const s of puffs) { const u = s.userData; u.t += dt; const k = u.t / 1.5; s.material.opacity = k < 1 ? (1 - k) * .55 : 0; s.position.y += dt * .22; s.scale.setScalar((u.k || .1) * (1 + k * 1.6)); }
-    world.tram.position.z = -75 + (t * 9 + 38) % 190; if (world.tram.position.z > 75) world.tram.position.z = 75;
+    world.moveTram(t); world.indoor(inRoom(st.x, st.z));
 
     /* 触发点 */
     if (st.on) {

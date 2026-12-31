@@ -111,10 +111,10 @@ function makeStage(scene) {
   /* ---------- 通用建筑 ---------- */
   const litC = ['#ffd08a', '#ffbe6e', '#ffdca6'], dimC = ['#6d5f8d', '#80668f', '#5c5a86', '#a87391'];
   function facade(o) {
-    const { x0, x1, s, h, wall, trim, g = 4.2, fl = 4, cols = 4, depth = 13, shop, awn, far } = o;
-    const w = x1 - x0, cx = (x0 + x1) / 2, at = out => s * (FZ - out);
-    W.box(cx, 0, s * (FZ + depth / 2), w, h, depth, wall);
-    if (x1 > -47 && x0 < 45) solid(x0, x1, s > 0 ? FZ : -FZ - depth, s > 0 ? FZ + depth : -FZ);
+    const { x0, x1, s, h, wall, trim, g = 4.2, fl = 4, cols = 4, depth = 13, shop, awn, far, fz = FZ } = o;      // fz：立面离街心多远，宽街才要写
+    const w = x1 - x0, cx = (x0 + x1) / 2, at = out => s * (fz - out);
+    W.box(cx, 0, s * (fz + depth / 2), w, h, depth, wall);
+    if (x1 > -47 && x0 < 45) solid(x0, x1, s > 0 ? fz : -fz - depth, s > 0 ? fz + depth : -fz);
     W.box(cx, h, at(.05), w, .5, 1, trim); W.box(cx, h - .5, at(.12), w, .28, .5, trim); W.box(cx, g, at(.1), w, .32, .4, trim);
     const fh = (h - g - .8) / fl, cw = w / cols;
     for (let f = 0; f < fl; f++) for (let c = 0; c < cols; c++) {
@@ -131,8 +131,8 @@ function makeStage(scene) {
       if (lit) {
         shopfront(x, pw, s, lit, trim, awn, at);
         // 窗台和货品凸出墙面：镜头不能进去，人离得再远一点，背对橱窗时镜头才有地方放；雨棚只挡镜头
-        const front = (out, y0, y1) => solid(x - sw / 2, x + sw / 2, s > 0 ? FZ - out : -FZ, s > 0 ? FZ : -FZ + out, y0, y1);
-        front(.45, 0, 3.4); if (awn) front(1.25, 2.35, 3.45); block(x, s * (FZ - .31), sw, .62);
+        const front = (out, y0, y1) => solid(x - sw / 2, x + sw / 2, s > 0 ? fz - out : -fz, s > 0 ? fz : -fz + out, y0, y1);
+        front(.45, 0, 3.4); if (awn) front(1.25, 2.35, 3.45); block(x, s * (fz - .31), sw, .62);
         sign(lit, x, 3.68, at(.31), Math.min(pw, 4), .62, s > 0 ? Math.PI : 0, null, '#fff0d8', '700 120px Georgia,serif'); continue;
       }
       L.box(x, .75, at(.03), pw, 2.35, .1, '#51476a');
@@ -206,7 +206,7 @@ function makeStage(scene) {
   scene.fog = new THREE.Fog('#d18f8c', 32, 190);
   // 远处天际线与云
   const far = new Kit(false), cloud = new Kit(false); seed = 23;
-  for (let k = 0; k < 34; k++) { const a = k / 34 * 6.283, r = rnd(120, 190), w = rnd(12, 24); far.box(Math.cos(a) * r - 20, 0, Math.sin(a) * r, w, rnd(38, 98), rnd(12, 22), pick(['#ffffff', '#ece6ea', '#dcd6de'])); }
+  for (let k = 0; k < 34; k++) { const a = k / 34 * 6.283, r = rnd(120, 190), w = rnd(12, 24); if (o.open && Math.cos(a) > .9) continue; /* open：东边不放远楼，给街尽头的建筑留出天空 */ far.box(Math.cos(a) * r - 20, 0, Math.sin(a) * r, w, rnd(38, 98), rnd(12, 22), pick(['#ffffff', '#ece6ea', '#dcd6de'])); }
   for (let k = 0; k < 13; k++) { const a = rnd(6.283), r = rnd(200, 300), y = rnd(70, 150); for (let j = 0; j < 4; j++) cloud.ball(Math.cos(a) * r + j * 16 - 24, y + rnd(-3, 3), Math.sin(a) * r + rnd(-10, 10), rnd(9, 17), pick(['#ffffff', '#f6f1ee', '#ddd8dc']), { sy: .3, d: 1 }); }
   const farM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, toneMapped: false }), cloudM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false });
   scene.add(far.mesh(farM), cloud.mesh(cloudM));
@@ -243,11 +243,20 @@ function makeStage(scene) {
 
   /* ---------- 电车 ---------- */
   const tk = new Kit(false), tl = new Glow();
-  tk.box(0, .35, 0, 2.5, 1.05, 15, '#2f6c58').box(0, 1.4, 0, 2.5, 1.5, 15, '#f0dfbf').box(0, 2.9, 0, 2.3, .35, 14.6, '#d9c39c').box(0, 3.25, 0, .1, 1.1, .1, '#3b3040');
+  tk.box(0, .05, 0, 2.2, .32, 13.6, '#2b2a30').box(0, .35, 0, 2.5, 1.05, 15, '#2f6c58').box(0, 1.4, 0, 2.5, 1.5, 15, '#f0dfbf').box(0, 2.9, 0, 2.3, .35, 14.6, '#d9c39c').box(0, 3.25, 0, .1, 1.1, .1, '#3b3040');
   for (let k = 0; k < 9; k++) tl.box(0, 1.6, -6.2 + k * 1.55, 2.56, .95, 1.2, '#ffe0a0'); for (const s of [-1, 1]) tl.box(0, 1.6, s * 7.5, 1.9, 1, .06, '#ffe9bd');
-  const tram = new THREE.Group(); tram.add(tk.mesh(lam), tl.mesh(basic)); tram.position.set(o.tramX, 0, -70); scene.add(tram);
+  const tram = new THREE.Group(); tram.add(tk.mesh(lam), tl.mesh(basic)); scene.add(tram);
+  // 写 tramX：电车南北向开在街口外；写 tramZ：电车沿主街向东开，从人旁边经过，所以要有影子，也要挡镜头
+  let moveTram;
+  if (o.tramZ === undefined) { tram.position.set(o.tramX, 0, -70); moveTram = t => { tram.position.z = Math.min(75, -75 + (t * 9 + 38) % 190); }; }
+  else {
+    tram.rotation.y = Math.PI / 2; tram.position.z = o.tramZ; const box = { x0: 0, x1: 0, y0: 0, y1: 3.3, z0: o.tramZ - 1.25, z1: o.tramZ + 1.25 }; solids.push(box);
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 16.2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .5, map: canvasTex(64, 256, (g, w, h) => { g.filter = 'blur(6px)'; g.fillStyle = '#17121f'; g.fillRect(11, 11, w - 22, h - 22); }) })); under.rotation.x = -Math.PI / 2; under.position.y = .03; tram.add(under);
+    moveTram = t => { const u = -140 + (t * 7 + 70) % 300; tram.visible = u < 78; tram.position.x = u; box.x0 = u - 7.5; box.x1 = u + 7.5; };
+  }
+  const indoor = on => { mi.renderOrder = on ? -.5 : 0; };          // 人在店里时先画店内，被墙挡住的街景就不用算
 
-  return { walls, solids, tram, sun, lam, basic, glowT, Kit, setTime };
+  return { walls, solids, tram, moveTram, indoor, sun, lam, basic, glowT, Kit, setTime };
   }
   return { scene, lam, basic, W, I, L, T, walls, solids, bulbs, glass, litC, dimC, solid, block, flat, sign, speck, road, paving, cobble, facade, crate, plant, tree, bike, car, mural, leaf, hang, finish };
 }

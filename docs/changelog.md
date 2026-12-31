@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2026-12-31
+
+- 第三站：Bourke Street 东段的 Pellegrini's 和 Florentino。从 Florentino 门前出发，往东走到 Crossley Street 街角，进 Pellegrini's 点一杯，坐上吧台的红凳子。有三条街区故事：Florentino、Pellegrini's、罗密欧巷。
+  - Pellegrini's 店内按 1954 年的施工图搭建：吧台在 Crossley Street 一侧，靠墙一条窄搁板，尽头是镜子墙和挂钟。店面加宽了约四成，人才走得开。
+  - 这条街是宽街：电车沿街开，从人旁边经过，街尽头能看到议会大厦。人只走北侧，不能上电车轨道。
+  - 这一站从早上 8:00 开始，因为 Pellegrini's 8 点开门。
+- 人在店里时先画店内，被墙挡住的街景不用算。Bourke 店内往外看的位置，显卡时间从 4.97 毫秒降到 4.2 毫秒；Dukes 和 Patricia 的画面不变。
+
 ## 2026-12-27
 
 - 细化街景，和圆润的角色统一画风：
