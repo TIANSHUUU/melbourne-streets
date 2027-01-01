@@ -2,7 +2,7 @@
 
 一个线上墨尔本 citywalk，界面有中文和英文。你是一只戴墨镜的菠萝，从地图上选一站，走进老建筑里的咖啡馆，点一杯，读读街区的历史，再找个位子坐下。
 
-已开放三站：Flinders Lane 的 Dukes（`?stop=flinders`），Little William Street 的 Patricia（`?stop=patricia`），Bourke Street 的 Pellegrini's 和 Florentino（`?stop=bourke`）。
+已开放四站：Flinders Lane 的 Dukes（`?stop=flinders`），Little William Street 的 Patricia 老店（`?stop=patricia`），Bourke Street 的 Pellegrini's 和 Florentino（`?stop=bourke`），Lonsdale Street 的 Patricia 二店（`?stop=lonsdale`）。
 
 **直接玩：** https://tianshuuu.github.io/melbourne-streets/
 
@@ -27,6 +27,7 @@
 | `stops/flinders.js` | 第一站：Ross House、Dukes 和小巷 |
 | `stops/patricia.js` | 第二站：法院、Patricia 和壁画小巷 |
 | `stops/bourke.js` | 第三站：Florentino、Pellegrini's 和 Crossley Street |
+| `stops/lonsdale.js` | 第四站：旧 Black Eagle Hotel 里的 Patricia 二店、Madame Brussels Lane 和 17 Casselden Place |
 | `toons.js` | 卡通角色的骨骼动作和材质 |
 | `shadows.js` | 太阳的影子，楼影和人影分开画 |
 | `game.js` | 主角、路人、镜头、操作和互动 |
@@ -62,4 +63,4 @@ python3 tools/toons.py
 
 ## 说明
 
-这是个人的风格化作品，与 Dukes Coffee Roasters、Patricia Coffee Brewers、Pellegrini's、Florentino、Ross House 和法院没有关联。街道长度和宽度有压缩，邻近店面是虚构的，壁画是原创图案。
+这是个人的风格化作品，与 Dukes Coffee Roasters、Patricia Coffee Brewers、Pellegrini's、Florentino、Ross House 和法院没有关联。街道长度和宽度有压缩，邻近店面是虚构的，壁画和墙上的旧招牌是另画的。

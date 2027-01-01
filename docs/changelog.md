@@ -2,6 +2,10 @@
 
 ## 2026-12-31
 
+- 第四站：Lonsdale Street 东段的 Patricia 二店，开在 1850 年的旧 Black Eagle Hotel 里。从玻璃写字楼旁边出发，往东走到老酒馆，进店点一杯，站到窗边的长台喝。有三条街区故事：Black Eagle、Madame Brussels Lane 的名字、17 号小屋和 Little Lon。
+  - 店内按公开照片搭了两间：木吧台、奶白瓷砖和红吊灯的主厅，灰绿色的手冲间；后面的楼梯间只能看。
+  - 店里没有座位，所以最后一步是站着喝。按钮文字可以按站改，写法见开发说明里的 `seat.act`。
+  - 首页地图和列表的第 6 站可以点进去了。
 - 第三站：Bourke Street 东段的 Pellegrini's 和 Florentino。从 Florentino 门前出发，往东走到 Crossley Street 街角，进 Pellegrini's 点一杯，坐上吧台的红凳子。有三条街区故事：Florentino、Pellegrini's、罗密欧巷。
   - Pellegrini's 店内按 1954 年的施工图搭建：吧台在 Crossley Street 一侧，靠墙一条窄搁板，尽头是镜子墙和挂钟。店面加宽了约四成，人才走得开。
   - 这条街是宽街：电车沿街开，从人旁边经过，街尽头能看到议会大厦。人只走北侧，不能上电车轨道。

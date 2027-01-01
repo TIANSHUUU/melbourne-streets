@@ -2,7 +2,7 @@
 
 ## 目标
 
-做一个覆盖墨尔本 CBD 各区域的线上 citywalk：走进老建筑里的咖啡馆和餐厅，顺便看懂街区历史。目前完成三站：Flinders Lane 的 Dukes、Little William Street 的 Patricia、Bourke Street 的 Pellegrini's 和 Florentino。
+做一个覆盖墨尔本 CBD 各区域的线上 citywalk：走进老建筑里的咖啡馆和餐厅，顺便看懂街区历史。目前完成四站：Flinders Lane 的 Dukes、Little William Street 的 Patricia 老店、Bourke Street 的 Pellegrini's 和 Florentino、Lonsdale Street 的 Patricia 二店。
 
 ## 已定的方向
 
@@ -47,6 +47,22 @@
 
 - Pellegrini's 换手的年份，档案馆写 1972，Wikipedia 和 Broadsheet 写 1974，所以卡片里不写年份。
 
+### Patricia 二店（Lonsdale Street）
+
+| 内容 | 依据 |
+|---|---|
+| 旧 Black Eagle Hotel：1850 年由石匠 William Kennon 盖成两栋相连的青石和砖楼，1853 年已有酒馆执照，1908 年关门；后来是寄宿屋、华人木匠作坊、印刷厂 | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/154900) |
+| 外观：两层加阁楼、双坡石板瓦顶、隅石、木门面、西墙角的旧招牌、说明牌 | 同上的文字和照片 |
+| 二店 2026 年 5 月开业，门头挂 1950 年代的铁牛奶箱 | [Broadsheet](https://www.broadsheet.com.au/melbourne/food-and-drink/article/patricia-coffee-opens-lonsdale-street) |
+| 店内：主厅、手冲间和后面的备料区，像家具一样的吧台，窗边站立的长台，没有座位 | [ArchitectureAu](https://architectureau.com/articles/patricia-ii-by-hecker-guthrie/) 和 [Broadsheet](https://www.broadsheet.com.au/melbourne/food-and-drink/article/patricia-new-coffee-shop-lonsdale-street) 的文字和照片，照片只作参考，没有放进仓库 |
+| 周一到周五早上 7 点开门 | [Broadsheet](https://www.broadsheet.com.au/melbourne/cafes/patricia-lonsdale-street) |
+| Madame Brussels（Caroline Hodgson）的经历和巷名 | [Wikipedia](https://en.wikipedia.org/wiki/Madame_Brussels) |
+| 17 Casselden Place：1877 年 John Casselden 盖的六间小砖屋里剩下的一间 | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/154898) |
+| Little Lon 的名声，1988 年和 2002 年的考古 | [Wikipedia](https://en.wikipedia.org/wiki/Little_Lon_district)、同上的遗产条目 |
+| 楼、小巷、中央种树的安全岛的位置；Lonsdale Street 没有电车 | OpenStreetMap |
+
+- Madame Brussels 那张卡片讲的是妓院老板，语气写得平实，不猎奇。
+
 ### Dukes 站
 
 
@@ -63,6 +79,7 @@
 - 推测：拱的数量（做了三个）、店内布局、家具位置、招牌样式。需要对照实地照片修改。
 - Patricia 站推测：小巷朝向（按照片光线判断，店门朝东）、店内布局、招牌、霓虹灯位置、法院的开间数、从街上能看到圆顶、楼前的理发店（只有[个人回忆](https://danielbowen.com/?p=10831)）、后巷。
 - Bourke Street 站推测：店内部分颜色、墙上的画、机器和酒瓶的样子、饮料名字；Crossley's Building 现在的用途没查到，画成空铺。店面比图纸宽约四成；街道收窄、缩短，也没有做坡度；镜子是画出来的，不会真的反光。
+- Patricia 二店推测：两间房的尺寸和部分颜色（按照片估，门面和店内加宽约一成），咖啡师的站位，饮料的一句介绍，后面的楼梯间（只做样子，走不进去）。西墙旧招牌只保留褪色的感觉，字是重新写的。街道收窄、缩短，路面画平。17 号小屋真实位置在隔壁的 Casselden Place，为了好走挪到 Madame Brussels Lane 边上；巷尾的 Oddfellows Hotel 和 Spring Street 对面的楼只画了大样。
 - 虚构：邻近店面和橱窗里的货品（按招牌摆）、街上的车、盆栽和行道树的位置、Flinders Lane 的小巷、Dukes 和 Patricia 两站的壁画。Patricia 对面真实的壁画是别人的作品，所以另画了一幅，只保留深蓝底和粉橙丝带的感觉。街道长度有压缩。
 
 ## 性能
@@ -78,7 +95,7 @@
 
 1. 用实地照片校正 Dukes 门面和店内。
 2. 用实地照片校正 Patricia 店内。
-3. 按下面的路线做下一站。Higher Ground 和 Patricia 二店查到仍在营业，但都没找到详细的店内资料，最好先有实地照片；The Tea Rooms 1892 是否还开着没有确认。
+3. 路线上还剩两站：Higher Ground 查到仍在营业，但没找到详细的店内资料，最好先有实地照片；The Tea Rooms 1892 是否还开着没有确认。
 
 ## 路线草案（由西往东）
 
@@ -91,6 +108,6 @@
 | The Tea Rooms 1892 | Block Arcade，原 Hopetoun Tea Rooms 的铺面 | [Wikipedia](https://en.wikipedia.org/wiki/Block_Arcade,_Melbourne) |
 | Dukes | Ross House，已完成 | 见上 |
 | Pellegrini's 和 Florentino | 意式咖啡和意大利餐馆进入墨尔本，同一条街两家，已完成 | 见上 |
-| Patricia 二店 | 旧 Black Eagle Hotel 和 Little Lon | [Victorian Heritage Database](https://vhd.heritagecouncil.vic.gov.au/places/154900) |
+| Patricia 二店 | 旧 Black Eagle Hotel 和 Little Lon，已完成 | 见上 |
 
 支线候选：Exhibition Street 的 Vacation、Queen Victoria Market 的 Market Lane。

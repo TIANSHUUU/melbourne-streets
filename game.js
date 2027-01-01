@@ -79,7 +79,7 @@ async function start() {
   const served = () => { if (!me.cup) giveCup(me); if (st.step < 2) { st.step = 2; route(); } say(() => tx(tr(st.drink) + ' 好了', 'Your ' + tr(st.drink).toLowerCase() + ' is ready'), P.ready, 9); };
   const spots = [
     { ...P.order, label: () => me.cup ? tx('E　换一杯', 'E　Order another') : tx('E　点一杯咖啡', 'E　Order a coffee'), ok: () => !st.brew && !st.seated, run: () => { menu.hidden = false; act.hidden = note.hidden = true; menu.querySelector('button').focus(); } },
-    { ...P.seat, label: () => st.seated ? tx('E　站起来', 'E　Stand up') : tx('E　坐下歇会儿', 'E　Sit down'), ok: () => true, run: () => {
+    { ...P.seat, label: () => P.seat.act ? 'E　' + tr(P.seat.act[+st.seated]) : st.seated ? tx('E　站起来', 'E　Stand up') : tx('E　坐下歇会儿', 'E　Sit down'), ok: () => true, run: () => {
       if (st.seated) { st.seated = false; me.sit = 0; [st.x, st.z] = P.seat.out; return; }
       st.seated = true; me.sit = P.seat.sit ?? .32; st.x = P.seat.x; st.z = P.seat.z; st.face = P.seat.face; st.yaw = P.seat.yaw; st.pitch = .16;
       if (st.step === 2) { st.step = 3; route(); say(bi('这一站走完了', 'This stop is done'), st.read.size < P.sights.length ? bi('街区故事还没读完，可以回街上找找。', 'There are still local stories to find back on the street.') : bi('想去别处，点右上角的“地图”。', 'To go somewhere else, choose Map at top right.'), 9); } else if (st.step < 2) say(bi('还没买咖啡', 'No coffee yet'), bi('先点一杯，坐着喝更好。', 'Order one first. Sitting down is better with a coffee.'), 6);
